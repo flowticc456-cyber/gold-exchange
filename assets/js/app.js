@@ -84,7 +84,7 @@
   var lastBoard = "";
   function renderBoard() {
     var now = compute(state.current), pv = compute(state.prev) || {};
-    if (!now) { $("board").innerHTML = '<p style="text-align:center;padding:30px 0;color:#a79c8a">시세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
+    if (!now) { $("board").innerHTML = '<p style="text-align:center;padding:30px 0;color:#9fb5a9">시세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
     var g = function (o, k) { return o && o[k] != null ? o[k] : null; };
     var rows = [
       ["24K 금시세", "순금 99.9%", cell(now.gold24.buy, g(pv.gold24, "buy")), cell(now.gold24.sell, g(pv.gold24, "sell"))],
@@ -182,7 +182,7 @@
       labels: pts.map(function (p) { return p.d.slice(5).replace("-", "."); }),
       datasets: [
         { label: "내가 팔 때", data: pts.map(function (p) { return p.v; }), borderColor: "#e2b85c", backgroundColor: function (ctx) { var a = ctx.chart.chartArea; if (!a) return "rgba(226,184,92,.2)"; var gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, "rgba(226,184,92,.35)"); gr.addColorStop(1, "rgba(226,184,92,0)"); return gr; }, fill: true, tension: .3, pointRadius: pts.length > 40 ? 0 : 3, borderWidth: 2 },
-        { label: "내가 살 때", data: pts.map(function (p) { return p.b; }), borderColor: "#8c7a5a", borderDash: [4, 4], fill: false, tension: .3, pointRadius: 0, borderWidth: 1.5 }
+        { label: "내가 살 때", data: pts.map(function (p) { return p.b; }), borderColor: "#6f9a84", borderDash: [4, 4], fill: false, tension: .3, pointRadius: 0, borderWidth: 1.5 }
       ]
     };
     if (state.chart) { state.chart.data = data; state.chart.update("none"); return; }
@@ -190,10 +190,10 @@
       type: "line", data: data,
       options: {
         responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-        plugins: { legend: { labels: { color: "#cbbfa9", boxWidth: 12 } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + fmt(c.parsed.y) + "원"; } } } },
+        plugins: { legend: { labels: { color: "#cfdcd4", boxWidth: 12 } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + fmt(c.parsed.y) + "원"; } } } },
         scales: {
-          x: { ticks: { color: "#8f8676", maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }, grid: { color: "rgba(255,255,255,.05)" } },
-          y: { ticks: { color: "#8f8676", callback: function (v) { return (v / 10000).toLocaleString("ko-KR") + "만"; } }, grid: { color: "rgba(255,255,255,.06)" } }
+          x: { ticks: { color: "#7f978a", maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }, grid: { color: "rgba(255,255,255,.05)" } },
+          y: { ticks: { color: "#7f978a", callback: function (v) { return (v / 10000).toLocaleString("ko-KR") + "만"; } }, grid: { color: "rgba(255,255,255,.06)" } }
         }
       }
     });
@@ -216,7 +216,7 @@
     box.firstChild.appendChild(s);
   }
   function tvChart(sym) {
-    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(27,23,17,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
+    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(11,36,25,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
   }
   function initTV() {
     tv("tv-ticker", "ticker-tape", {

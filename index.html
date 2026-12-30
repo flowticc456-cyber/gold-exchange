@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>임시 금거래소 | 실시간 금시세 · 골드바 · 금매입</title>
+<meta name="description" content="임시 금거래소 - 오늘의 실시간 금시세, 은시세, 백금시세와 골드바 판매, 금 매입 안내. 국제 금시세 차트와 환율을 한눈에 확인하세요.">
+<meta name="keywords" content="금시세, 오늘금시세, 금값, 금매입, 골드바, 순금, 18K, 14K, 은시세, 백금시세, 금거래소">
+<meta name="theme-color" content="#0d0b08">
+<meta property="og:type" content="website">
+<meta property="og:title" content="임시 금거래소 | 실시간 금시세">
+<meta property="og:description" content="오늘의 금시세·은시세·백금시세와 국제 시세 차트를 실시간으로 확인하세요.">
+<meta property="og:image" content="assets/img/og.png">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ===== 상단 국제시세 티커 (TradingView) ===== -->
+<div class="ticker">
+  <div class="tradingview-widget-container" id="tv-ticker"></div>
+</div>
+
+<!-- ===== 헤더 ===== -->
+<header class="hd" id="top">
+  <div class="hd-in">
+    <a class="logo" href="#top" aria-label="임시 금거래소 홈">
+      <img src="assets/img/logo-mark.svg" alt="" width="38" height="38">
+      <span><b data-brand="name">임시 금거래소</b><small data-brand="nameEn">IMSI GOLD EXCHANGE</small></span>
+    </a>
+    <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div>
+  <nav class="gnb" id="gnb">
+    <a href="#price">실시간 금시세</a>
+    <a href="#chart">시세차트</a>
+    <a href="#product">제품안내</a>
+    <a href="#deal">매입안내</a>
+    <a href="#branch">지점안내</a>
+    <a href="#about">회사소개</a>
+  </nav>
+</header>
+
+<main>
+<!-- ===== 히어로 + 오늘의 시세 ===== -->
+<section class="hero" id="price">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1 class="hero-title" data-brand="name">임시 금거래소</h1>
+    <p class="hero-sub">정직한 시세, 투명한 거래 — 오늘의 금시세를 실시간으로 확인하세요</p>
+
+    <div class="notice glass" aria-live="polite">
+      <span class="notice-tag">NOTICE</span>
+      <a class="notice-text" id="noticeText" href="#price">오늘의 금시세 소식을 불러오는 중입니다…</a>
+    </div>
+
+    <div class="meta">
+      <span>단위: 3.75g (1돈, 자사골드바 기준)</span>
+      <span id="today">-</span>
+    </div>
+
+    <div class="board glass">
+      <div class="board-head">
+        <span></span><b>내가 살 때</b><b>내가 팔 때</b>
+      </div>
+      <div id="board"></div>
+      <p class="board-foot">
+        <span id="updated">시세 불러오는 중…</span>
+        <span class="live-dot" id="liveDot">LIVE</span>
+      </p>
+    </div>
+
+    <div class="buyback glass">
+      <div class="buyback-head">
+        <b>제품별 매입시세</b><small>시세는 변동될 수 있습니다.</small>
+      </div>
+      <ul id="buyback"></ul>
+    </div>
+
+    <div class="intl">
+      <div class="intl-card"><small>국제 금 (USD/oz)</small><b id="iXau">-</b><em id="iXauC"></em></div>
+      <div class="intl-card"><small>국제 은 (USD/oz)</small><b id="iXag">-</b><em id="iXagC"></em></div>
+      <div class="intl-card"><small>국제 백금 (USD/oz)</small><b id="iXpt">-</b><em id="iXptC"></em></div>
+      <div class="intl-card"><small>원/달러 환율</small><b id="iFx">-</b><em id="iFxC"></em></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 시세 차트 ===== -->
+<section class="sec chart-sec" id="chart">
+  <div class="wrap">
+    <h2 class="sec-title">시세 차트</h2>
+    <p class="sec-desc">국내 금시세 추이와 국제 금·은·백금, 환율 차트를 실시간으로 제공합니다.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>국내 순금 1돈 시세 추이 <small>(내가 팔 때 기준, 원)</small></h3>
+        <div class="seg" id="rangeSeg">
+          <button data-r="30" class="on">1개월</button>
+          <button data-r="90">3개월</button>
+          <button data-r="365">1년</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="krwChart"></canvas></div>
+      <p class="chart-note" id="krwNote"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>국제 시세 실시간 차트</h3>
+        <div class="seg" id="tvSeg">
+          <button data-s="OANDA:XAUUSD" class="on">금</button>
+          <button data-s="OANDA:XAGUSD">은</button>
+          <button data-s="OANDA:XPTUSD">백금</button>
+          <button data-s="FX_IDC:USDKRW">환율</button>
+        </div>
+      </div>
+      <div class="tv-box" id="tv-chart"></div>
+    </div>
+
+    <div class="minis">
+      <div class="mini" id="tv-mini-1"></div>
+      <div class="mini" id="tv-mini-2"></div>
+      <div class="mini" id="tv-mini-3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 금 계산기 ===== -->
+<section class="sec calc-sec" id="calc">
+  <div class="wrap calc-wrap">
+    <div>
+      <h2 class="sec-title left">내 금, 얼마일까?</h2>
+      <p class="sec-desc left">보유하신 금의 무게와 함량을 입력하면 오늘 시세 기준 예상 매입가를 바로 알려드립니다.</p>
+    </div>
+    <form class="calc card" id="calcForm" onsubmit="return false">
+      <label>함량
+        <select id="cPurity">
+          <option value="24">24K (순금 99.9%)</option>
+          <option value="18">18K (75%)</option>
+          <option value="14">14K (58.5%)</option>
+          <option value="pt">백금 (Pt)</option>
+          <option value="ag">은 (Ag)</option>
+        </select>
+      </label>
+      <label>무게
+        <span class="row">
+          <input id="cWeight" type="number" inputmode="decimal" min="0" step="0.01" value="3.75">
+          <select id="cUnit"><option value="g">g</option><option value="don">돈</option></select>
+        </span>
+      </label>
+      <div class="calc-out">
+        <small>예상 매입가 (내가 팔 때)</small>
+        <b id="cResult">-</b>
+        <small class="muted">실제 매입가는 제품 상태·감정 결과에 따라 달라질 수 있습니다.</small>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== 제품안내 ===== -->
+<section class="sec" id="product">
+  <div class="wrap">
+    <h2 class="sec-title">제품안내</h2>
+    <p class="sec-desc">순도 99.99% 보증서가 발급되는 골드바·실버바를 오늘 시세로 판매합니다.</p>
+    <div class="products" id="products"></div>
+    <p class="small-note">표시 가격은 오늘 시세 기준 예상가이며 부가세·공임 포함 여부는 매장 문의 바랍니다.</p>
+  </div>
+</section>
+
+<!-- ===== 매입안내 ===== -->
+<section class="sec dark" id="deal">
+  <div class="wrap">
+    <h2 class="sec-title">매입안내</h2>
+    <p class="sec-desc">사용하지 않는 금·은·백금, 정확한 감정으로 당일 최고 시세에 매입합니다.</p>
+    <ol class="steps">
+      <li><b>01</b><h4>방문 · 예약</h4><p>전화나 카카오톡으로 예약 후 매장을 방문하세요.</p></li>
+      <li><b>02</b><h4>정밀 감정</h4><p>고객 앞에서 XRF 분석기로 함량과 중량을 확인합니다.</p></li>
+      <li><b>03</b><h4>시세 확인</h4><p>당일 실시간 시세 기준으로 매입가를 안내합니다.</p></li>
+      <li><b>04</b><h4>즉시 지급</h4><p>현금 또는 계좌이체로 바로 지급해 드립니다.</p></li>
+    </ol>
+    <div class="deal-grid">
+      <div class="card">
+        <h3>매입 품목</h3>
+        <ul class="tags">
+          <li>골드바</li><li>순금 반지·돌반지</li><li>목걸이·팔찌</li><li>금니·치금</li>
+          <li>18K·14K 주얼리</li><li>백금 제품</li><li>실버바·은수저</li><li>기념주화·메달</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>준비물</h3>
+        <ul class="checks">
+          <li>본인 신분증 (주민등록증·운전면허증)</li>
+          <li>보증서 또는 구매 영수증 (있는 경우)</li>
+          <li>계좌이체 희망 시 본인 명의 통장</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 지점안내 ===== -->
+<section class="sec" id="branch">
+  <div class="wrap">
+    <h2 class="sec-title">지점안내</h2>
+    <p class="sec-desc">가까운 매장을 방문하시면 친절하게 상담해 드립니다.</p>
+    <div class="branch card">
+      <div class="branch-map" aria-hidden="true">
+        <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="260" fill="#1d1813"/>
+          <path d="M0 180 C80 160 120 200 200 170 S320 120 400 140" stroke="#3a3127" stroke-width="18" fill="none"/>
+          <path d="M120 0 L150 260 M0 70 L400 90 M270 0 L250 260" stroke="#2c251d" stroke-width="10"/>
+          <circle cx="205" cy="120" r="44" fill="#d4a84b" opacity=".12"/>
+          <path d="M205 82c-17 0-30 13-30 30 0 23 30 50 30 50s30-27 30-50c0-17-13-30-30-30zm0 41a11 11 0 1 1 0-22 11 11 0 0 1 0 22z" fill="#e2b85c"/>
+        </svg>
+      </div>
+      <div class="branch-info">
+        <h3><span data-brand="name">임시 금거래소</span> 본점</h3>
+        <dl>
+          <dt>주소</dt><dd data-brand="address">-</dd>
+          <dt>전화</dt><dd><a data-brand-tel href="#">-</a></dd>
+          <dt>영업시간</dt><dd data-brand="hours">-</dd>
+        </dl>
+        <div class="btns">
+          <a class="btn gold" data-brand-href="naverMap" href="#" target="_blank" rel="noopener">네이버 지도</a>
+          <a class="btn line" data-brand-tel href="#">전화 상담</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 회사소개 ===== -->
+<section class="sec about" id="about">
+  <div class="wrap about-wrap">
+    <div>
+      <h2 class="sec-title left">회사소개</h2>
+      <p class="lead"><b data-brand="name">임시 금거래소</b>는 고객이 믿고 맡길 수 있는 금 거래를 위해 시작했습니다.</p>
+      <p>국제 금시세와 환율을 실시간으로 반영한 투명한 가격, 고객 앞에서 진행하는 정밀 감정, 당일 즉시 지급 원칙을 지킵니다. 골드바 구매부터 오래된 금붙이 매입까지 한 곳에서 편하게 상담하세요.</p>
+      <p class="sign">대표 <b data-brand="owner">길호진</b></p>
+    </div>
+    <ul class="values">
+      <li><b>투명한 시세</b><span>국제 시세·환율 실시간 연동</span></li>
+      <li><b>정밀 감정</b><span>XRF 비파괴 분석 장비 사용</span></li>
+      <li><b>즉시 지급</b><span>현금·계좌이체 당일 지급</span></li>
+      <li><b>인증 제품</b><span>순도 99.99% 보증서 발급</span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<!-- ===== 푸터 ===== -->
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-top">
+      <a class="logo" href="#top"><img src="assets/img/logo-mark.svg" alt="" width="34" height="34"><span><b data-brand="name">임시 금거래소</b><small data-brand="nameEn">IMSI GOLD EXCHANGE</small></span></a>
+      <div class="ft-links"><button type="button" data-modal="privacy">개인정보처리방침</button><button type="button" data-modal="email">이메일무단수집거부</button></div>
+    </div>
+    <p class="ft-info">
+      <span><span data-brand="name">임시 금거래소</span> | 대표 : <span data-brand="owner">길호진</span></span>
+      <span>사업자등록번호 : <span data-brand="bizNo">-</span></span>
+      <span>주소 : <span data-brand="address">-</span></span>
+      <span>전화 : <span data-brand="phone">-</span> | 이메일 : <span data-brand="email">-</span></span>
+    </p>
+    <p class="ft-src">시세 데이터: gold-api.com (국제 금·은·백금), ExchangeRate-API (환율), TradingView (차트). 본 시세는 참고용이며 실제 거래가는 매장에 문의 바랍니다.</p>
+    <p class="copy">ⓒ <span id="year">2026</span> <span data-brand="name">임시 금거래소</span>. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ===== 플로팅 상담 버튼 ===== -->
+<div class="fab">
+  <a class="fab-mail" data-brand-mail href="#" aria-label="이메일 문의"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 6l9 7 9-7" fill="none" stroke="#fff" stroke-width="2"/></svg><span>이메일</span></a>
+  <a class="fab-kakao" data-brand-href="kakao" href="#" target="_blank" rel="noopener" aria-label="카카오톡 상담"><svg viewBox="0 0 24 24"><path d="M12 4C6.5 4 2 7.5 2 11.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.6 4.1-2.7c.7.1 1.4.2 2.2.2 5.5 0 10-3.5 10-7.8S17.5 4 12 4z" fill="#3c1e1e"/><text x="12" y="14.6" font-size="7" font-weight="800" text-anchor="middle" fill="#fee500" font-family="sans-serif">Ch</text></svg><span>카톡상담</span></a>
+  <a class="fab-tel" data-brand-tel href="#" aria-label="전화 상담"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="#fff"/></svg><span>전화상담</span></a>
+  <a class="fab-yt" data-brand-href="youtube" href="#" target="_blank" rel="noopener" aria-label="유튜브"><svg viewBox="0 0 24 24"><path d="M9.5 8v8l7-4z" fill="#fff"/></svg><span>유튜브</span></a>
+  <a class="fab-top" href="#top" aria-label="맨 위로"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.4"/></svg></a>
+</div>
+
+<!-- ===== 모달 ===== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-x" id="modalX" aria-label="닫기">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -52,14 +52,26 @@ async function backfill(history) {
   return [...map.values()].sort((a, b) => (a.d < b.d ? -1 : 1));
 }
 
-async function news() {
-  const res = await fetch("https://news.google.com/rss/search?q=" + encodeURIComponent("금시세 OR 금값") + "&hl=ko&gl=KR&ceid=KR:ko", { headers: UA });
+async function rss(url) {
+  const res = await fetch(url, { headers: { ...UA, Accept: "application/rss+xml, application/xml, text/xml" } });
   const xml = await res.text();
-  const dec = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
-  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 10).map((m) => {
+  console.log("rss", res.status, url.slice(0, 60), xml.length);
+  const dec = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/<[^>]+>/g, "").trim();
+  return [...xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)].slice(0, 10).map((m) => {
     const g = (tag) => { const x = m[1].match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)); return x ? dec(x[1]) : ""; };
-    return { title: g("title").replace(/\s-\s[^-]+$/, ""), link: g("link"), source: g("source"), date: g("pubDate") };
+    return { title: g("title").replace(/\s-\s[^-]+$/, ""), link: g("link"), date: g("pubDate") };
   }).filter((x) => x.title);
+}
+async function news() {
+  const q = encodeURIComponent("금시세");
+  const sources = [
+    `https://news.google.com/rss/search?q=${q}&hl=ko&gl=KR&ceid=KR:ko`,
+    `https://www.bing.com/news/search?q=${q}&format=rss&setlang=ko&cc=KR`
+  ];
+  for (const u of sources) {
+    try { const items = await rss(u); if (items.length) return items; } catch (e) { console.warn("rss failed", u, e.message); }
+  }
+  return [];
 }
 
 async function main() {
@@ -83,6 +95,7 @@ async function main() {
 
   try {
     const items = await news();
+    console.log("news:", items.length);
     if (items.length) { await writeFile(NEWS, JSON.stringify({ updatedAt: out.updatedAt, items }, null, 1) + "\n"); console.log("news:", items.length); }
   } catch (e) { console.warn("news failed", e.message); }
 }

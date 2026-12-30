@@ -222,8 +222,7 @@
     tv("tv-ticker", "ticker-tape", {
       symbols: [
         { proName: "OANDA:XAUUSD", title: "국제 금" }, { proName: "OANDA:XAGUSD", title: "국제 은" },
-        { proName: "OANDA:XPTUSD", title: "국제 백금" }, { proName: "FX_IDC:USDKRW", title: "원/달러" },
-        { proName: "TVC:DXY", title: "달러인덱스" }, { proName: "COMEX:GC1!", title: "금 선물" }
+        { proName: "OANDA:XPTUSD", title: "국제 백금" }, { proName: "FX_IDC:USDKRW", title: "원/달러" }
       ],
       showSymbolLogo: true, isTransparent: true, displayMode: "adaptive", colorTheme: "dark", locale: "kr"
     });

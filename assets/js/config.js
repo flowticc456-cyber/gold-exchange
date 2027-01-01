@@ -44,9 +44,9 @@ window.SITE_CONFIG = {
    * 예) manual: { gold24: { buy: 670000, sell: 610000 }, gold18: { sell: 450000 } } */
   manual: null,
 
-  /* 문의 접수 / 실시간 문의판
+  /* 문의 접수
    * 구글 시트 연결 후 Apps Script 웹앱 주소를 넣으면 작동합니다 (scripts/google-apps-script.gs 참고).
-   * 비어 있으면 문의는 이메일 앱으로 보내고, 실시간 문의판에는 안내 문구가 표시됩니다. */
+   * 비어 있으면 문의는 이메일 앱으로 전송됩니다. */
   inquiry: {
     endpoint: ""
   },

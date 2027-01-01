@@ -307,7 +307,7 @@
     addEventListener("keydown", function (e) { if (e.key === "Escape") m.hidden = true; });
   }
 
-  /* ---------- 문의 접수 + 실시간 문의판 (실제 접수 건만 표시) ---------- */
+  /* ---------- 문의 접수 ---------- */
   function initInquiry() {
     var f = $("inqForm"); if (!f) return;
     var EP = (C.inquiry && C.inquiry.endpoint) || "";
@@ -330,35 +330,10 @@
       }
       $("iSubmit").disabled = true; say("접수 중입니다…");
       fetch(EP, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) })
-        .then(function () { f.reset(); say("문의가 접수되었습니다. 곧 연락드리겠습니다."); setTimeout(loadLive, 1500); })
+        .then(function () { f.reset(); say("문의가 접수되었습니다. 곧 연락드리겠습니다."); })
         .catch(function () { say("접수에 실패했습니다. 전화나 카카오톡으로 연락 주세요.", true); })
         .then(function () { $("iSubmit").disabled = false; });
     });
-    function render(rows) {
-      var tr = $("liveTrack");
-      if (!rows.length) {
-        tr.className = "live-track";
-        tr.innerHTML = '<div class="live-empty">아직 접수된 문의가 없습니다.<br>왼쪽에서 첫 문의를 남겨주세요.</div>';
-        return;
-      }
-      var row = function (r) {
-        var done = /완료/.test(r.status || "");
-        return '<div class="live-row"><span>' + esc(r.date || "") + '</span><span class="st ' + (done ? "done" : "new") + '">' + (done ? "상담완료" : "접수") + "</span><span>" + esc(r.name || "") + "</span><span>" + esc(r.phone || "") + "</span><span>" + esc(r.type || "") + "</span></div>";
-      };
-      var html = rows.map(row).join("");
-      var roll = rows.length > 6;
-      tr.innerHTML = roll ? html + html : html;   // 목록이 길면 같은 목록을 이어 붙여 끊김 없이 순환
-      tr.className = "live-track" + (roll ? " roll" : "");
-      tr.style.setProperty("--dur", rows.length * 3 + "s");
-    }
-    function loadLive() {
-      if (!EP) return render([]);
-      fetch(EP + (EP.indexOf("?") > -1 ? "&" : "?") + "list=1&t=" + Date.now())
-        .then(function (r) { return r.json(); })
-        .then(function (j) { render((j.items || []).slice(0, 30)); })
-        .catch(function () { render([]); });
-    }
-    loadLive(); setInterval(loadLive, 60000);
   }
 
   /* ---------- 시작 ---------- */

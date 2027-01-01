@@ -6,16 +6,23 @@ window.SITE_CONFIG = {
   brand: {
     name: "한국평가금거래소",
     nameEn: "KOREA EVALUATION GOLD",
-    owner: "길호진",
-    bizNo: "000-00-00000 (임시)",
-    email: "info@example.com",
-    phone: "010-0000-0000",
-    address: "서울특별시 ○○구 ○○로 00, 1층 (임시 주소)",
-    hours: "평일 09:30 - 19:00 · 토요일 10:00 - 17:00 · 일요일/공휴일 휴무",
-    kakao: "https://pf.kakao.com/",          // 카카오톡 채널 주소로 교체
-    youtube: "https://www.youtube.com/",     // 유튜브 채널 주소로 교체
-    naverMap: "https://map.naver.com/p/search/금거래소"
+    branch: "강서본점",
+    owner: "안종국",
+    bizNo: "238-71-00648",
+    email: "dkswhdrnr1116@gmail.com",
+    phone: "02-6954-0182",
+    phone2: "010-5704-0182",
+    address: "서울특별시 강서구 공항대로 186, 로뎀타워 1층",
+    addressNote: "마곡동 · 마곡역 4번 출구 앞",
+    hours: "24시간 매입·판매 (오전 10시 ~ 오후 8시 매장 운영, 이후 시간은 매장·출장 예약 진행)",
+    hoursShort: "24시간 매입·판매 · 오후 8시 이후 예약",
+    kakaoId: "kegold",
+    kakao: "",            // 카카오톡 채널 주소가 생기면 입력 (비어 있으면 ID 복사)
+    youtube: "",          // 개설 후 입력
+    naverMap: "https://map.naver.com/p/search/" + encodeURIComponent("서울 강서구 공항대로 186 로뎀타워"),
+    kakaoMap: "https://map.kakao.com/?q=" + encodeURIComponent("서울 강서구 공항대로 186")
   },
+
 
   /* 1돈 = 3.75g, 1트로이온스 = 31.1035g */
   unitGram: 3.75,

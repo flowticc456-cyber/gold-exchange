@@ -9,6 +9,11 @@
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var kstDate = function (d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(d || new Date()); };
 
+  function toast(msg) {
+    var t = $("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 3500);
+  }
+
   var state = { current: null, history: [], prev: null, live: false, updatedAt: null, chart: null, range: 30 };
 
   /* ---------- 브랜드 정보 적용 ---------- */
@@ -17,10 +22,21 @@
     document.querySelectorAll("[data-brand]").forEach(function (el) { el.textContent = b[el.dataset.brand] || ""; });
     document.querySelectorAll("[data-brand-href]").forEach(function (el) { el.href = b[el.dataset.brandHref] || "#"; });
     document.querySelectorAll("[data-brand-tel]").forEach(function (el) { el.href = "tel:" + b.phone.replace(/[^0-9+]/g, ""); if (!el.classList.contains("btn") && !el.children.length) el.textContent = b.phone; });
-    document.querySelectorAll("[data-brand-mail]").forEach(function (el) { el.href = "mailto:" + b.email; });
-    $("year").textContent = new Date().getFullYear();
+    document.querySelectorAll("[data-brand-tel2]").forEach(function (el) { el.href = "tel:" + (b.phone2 || b.phone).replace(/[^0-9+]/g, ""); if (!el.children.length) el.textContent = b.phone2 || b.phone; });
+    document.querySelectorAll("[data-brand-mail]").forEach(function (el) { el.href = "mailto:" + b.email; if (el.dataset.brandMail === "text") el.textContent = b.email; });
+    // 카카오톡: 채널 주소가 있으면 링크, 없으면 ID 복사
+    document.querySelectorAll("[data-kakao]").forEach(function (el) {
+      if (b.kakao) { el.href = b.kakao; el.target = "_blank"; el.rel = "noopener"; return; }
+      el.href = "#";
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        var done = function () { toast("카카오톡 ID '" + b.kakaoId + "'가 복사되었습니다. 카카오톡 › 친구 추가 › ID로 검색해 주세요."); };
+        if (navigator.clipboard) navigator.clipboard.writeText(b.kakaoId).then(done, done); else done();
+      });
+    });
+    if ($("year")) $("year").textContent = new Date().getFullYear();
     var d = new Date();
-    $("today").textContent = kstDate(d).replace(/-/g, ".");
+    if ($("today")) $("today").textContent = kstDate(d).replace(/-/g, ".");
   }
 
   /* ---------- 시세 계산 ---------- */
@@ -46,7 +62,7 @@
     return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
   function loadStatic() {
-    return loadJSON("data/prices.json?t=" + Date.now()).then(function (j) {
+    return loadJSON("/data/prices.json?t=" + Date.now()).then(function (j) {
       state.history = (j.history || []).filter(function (h) { return h.xau && h.usdkrw; });
       state.current = j.current;
       state.updatedAt = j.updatedAt;
@@ -85,6 +101,7 @@
   var lastBoard = "";
   function renderBoard() {
     var now = compute(state.current), pv = compute(state.prev) || {};
+    if (!$("board")) { if (now) { renderIntl(); renderProducts(now); calc(); } renderKrwChart(); return; }
     if (!now) { $("board").innerHTML = '<p style="text-align:center;padding:30px 0;color:#9fb5a9">시세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
     var g = function (o, k) { return o && o[k] != null ? o[k] : null; };
     var rows = [
@@ -120,6 +137,7 @@
     renderKrwChart();
   }
   function renderIntl() {
+    if (!$("iXau")) return;
     var c = state.current || {}, p = state.prev || {};
     [["iXau", "xau", fmt2], ["iXag", "xag", fmt2], ["iXpt", "xpt", fmt2], ["iFx", "usdkrw", fmt2]].forEach(function (a) {
       $(a[0]).textContent = a[2](c[a[1]]);
@@ -143,6 +161,7 @@
   var RING = '<svg viewBox="0 0 200 150"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#e2b85c"/><stop offset="1" stop-color="#8a5f1e"/></linearGradient></defs><ellipse cx="100" cy="82" rx="58" ry="46" fill="none" stroke="url(#gr)" stroke-width="16"/><text x="100" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#e2b85c" font-family="serif">福</text></svg>';
   var MEDAL = '<svg viewBox="0 0 200 150"><defs><radialGradient id="gm"><stop offset="0" stop-color="#fff2c4"/><stop offset=".6" stop-color="#e2b85c"/><stop offset="1" stop-color="#8a5f1e"/></radialGradient></defs><circle cx="100" cy="76" r="56" fill="url(#gm)"/><circle cx="100" cy="76" r="44" fill="none" stroke="#7a5418" stroke-width="2"/><path d="M100 46l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#7a5418"/></svg>';
   function renderProducts(now) {
+    if (!$("products")) return;
     var ref = C.referencePrice, useRef = ref && ref.gold24Buy;
     var perG = {
       gold: (useRef ? ref.gold24Buy : now.gold24.buy) / C.unitGram,
@@ -163,17 +182,17 @@
 
   /* ---------- 계산기 ---------- */
   function calc() {
-    var now = compute(state.current); if (!now) return;
+    var now = compute(state.current); if (!now || !$("cPurity")) return;
     var pur = $("cPurity").value, w = parseFloat($("cWeight").value) || 0;
     var grams = $("cUnit").value === "don" ? w * C.unitGram : w;
     var per = { "24": now.gold24.sell, "18": now.gold18.sell, "14": now.gold14.sell, pt: now.platinum && now.platinum.sell, ag: now.silver && now.silver.sell }[pur];
     $("cResult").textContent = per ? fmt((per / C.unitGram) * grams) + "원" : "-";
   }
-  ["cPurity", "cWeight", "cUnit"].forEach(function (id) { $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
+  ["cPurity", "cWeight", "cUnit"].forEach(function (id) { var e = $(id); if (e) { e.addEventListener("input", calc); e.addEventListener("change", calc); } });
 
   /* ---------- 국내 시세 차트 (Chart.js) ---------- */
   function renderKrwChart() {
-    if (!window.Chart) return;
+    if (!window.Chart || !$("krwChart")) return;
     var today = kstDate();
     var pts = state.history.map(function (h) { var c = compute(h); return c && { d: h.d, v: c.gold24.sell, b: c.gold24.buy }; }).filter(Boolean);
     var cur = compute(state.current);
@@ -248,9 +267,9 @@
       { title: "오늘의 금시세는 국제시세와 환율을 실시간으로 반영합니다.", link: "#price" },
       { title: "금 매입 전 카카오톡으로 예상 시세를 먼저 문의하세요.", link: "#deal" }
     ];
-    loadJSON("data/news.json?t=" + Date.now()).then(function (j) { return (j.items && j.items.length) ? j.items : fallback; }).catch(function () { return fallback; })
+    loadJSON("/data/news.json?t=" + Date.now()).then(function (j) { return (j.items && j.items.length) ? j.items : fallback; }).catch(function () { return fallback; })
       .then(function (items) {
-        var i = 0, el = $("noticeText");
+        var i = 0, el = $("noticeText"); if (!el) return;
         var show = function () {
           var it = items[i % items.length];
           el.textContent = it.title; el.href = it.link || "#price";
@@ -286,20 +305,17 @@
     var bg = $("burger"), gnb = $("gnb");
     bg.addEventListener("click", function () { var o = gnb.classList.toggle("open"); bg.setAttribute("aria-expanded", o); });
     gnb.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { gnb.classList.remove("open"); bg.setAttribute("aria-expanded", false); }); });
-    var links = {}; gnb.querySelectorAll("a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting && links[e.target.id]) { Object.values(links).forEach(function (l) { l.classList.remove("on"); }); links[e.target.id].classList.add("on"); } });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    Object.keys(links).forEach(function (id) { var s = $(id); if (s) io.observe(s); });
+    var path = location.pathname.replace(/index\.html$/, "");
+    gnb.querySelectorAll("a").forEach(function (a) { if (a.getAttribute("href") === path) { a.classList.add("on"); a.setAttribute("aria-current", "page"); } });
     var top = document.querySelector(".fab-top");
-    addEventListener("scroll", function () { top.classList.toggle("show", scrollY > 600); }, { passive: true });
+    if (top) addEventListener("scroll", function () { top.classList.toggle("show", scrollY > 600); }, { passive: true });
   }
 
   /* ---------- 모달 ---------- */
   function initModal() {
     var b = C.brand;
     var T = {
-      privacy: "<h3>개인정보처리방침</h3><p>" + esc(b.name) + "(이하 '회사')는 상담 및 거래를 위해 최소한의 개인정보(성명, 연락처)를 수집하며, 관계 법령에 따른 보관 기간이 지나면 지체 없이 파기합니다.</p><p>매입 거래 시 관련 법령에 따라 신분증 확인이 이루어질 수 있습니다.</p><p>개인정보 보호책임자: " + esc(b.owner) + " / " + esc(b.email) + "</p><p style='color:#888;font-size:12px'>※ 임시 문안입니다. 실제 운영 전 전문가 검토 후 교체하세요.</p>",
+      privacy: "<h3>개인정보처리방침</h3><p>" + esc(b.name) + "(이하 '회사')는 상담 및 거래를 위해 최소한의 개인정보(성명, 연락처)를 수집하며, 관계 법령에 따른 보관 기간이 지나면 지체 없이 파기합니다.</p><p>매입 거래 시 관련 법령에 따라 신분증 확인이 이루어질 수 있습니다.</p><p>개인정보 보호책임자: " + esc(b.owner) + " / " + esc(b.email) + "</p>",
       email: "<h3>이메일무단수집거부</h3><p>본 웹사이트에 게시된 이메일 주소가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부하며, 이를 위반 시 정보통신망법에 의해 처벌됨을 유념하시기 바랍니다.</p>"
     };
     var m = $("modal");

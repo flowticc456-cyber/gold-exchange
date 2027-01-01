@@ -1,0 +1,43 @@
+<!-- ===== 히어로 + 오늘의 시세 ===== -->
+<section class="hero" id="price">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <img class="hero-logo" src="assets/img/logo-full.svg" alt="한국평가금거래소 KOREA EVALUATION GOLD 로고" width="360" height="260">
+    <h1 class="sr-only">한국평가금거래소 - 오늘 금시세, 금값, 금매입</h1>
+    <p class="hero-sub">정확한 감정, 투명한 시세 — 오늘의 금시세를 실시간으로 확인하세요</p>
+
+    <div class="notice glass" aria-live="polite">
+      <span class="notice-tag">NOTICE</span>
+      <a class="notice-text" id="noticeText" href="#price">오늘의 금시세 소식을 불러오는 중입니다…</a>
+    </div>
+
+    <div class="board glass">
+      <div class="board-title">
+        <h2><span data-brand="name">한국평가금거래소</span> 오늘의 금시세</h2>
+        <span class="board-date" id="today">-</span>
+      </div>
+      <div class="board-head">
+        <span></span><b>내가 살 때 <small>(VAT포함)</small></b><b>내가 팔 때</b>
+      </div>
+      <div id="board"></div>
+      <p class="board-foot">
+        <span>단위: 3.75g (1돈) · <span id="updated">시세 불러오는 중…</span></span>
+        <span class="live-dot" id="liveDot">LIVE</span>
+      </p>
+    </div>
+
+    <div class="buyback glass">
+      <div class="buyback-head">
+        <b>제품별 매입시세</b><small>시세는 변동될 수 있습니다.</small>
+      </div>
+      <ul id="buyback"></ul>
+    </div>
+
+    <div class="intl">
+      <div class="intl-card"><small>국제 금 (USD/oz)</small><b id="iXau">-</b><em id="iXauC"></em></div>
+      <div class="intl-card"><small>국제 은 (USD/oz)</small><b id="iXag">-</b><em id="iXagC"></em></div>
+      <div class="intl-card"><small>국제 백금 (USD/oz)</small><b id="iXpt">-</b><em id="iXptC"></em></div>
+      <div class="intl-card"><small>원/달러 환율</small><b id="iFx">-</b><em id="iFxC"></em></div>
+    </div>
+  </div>
+</section>

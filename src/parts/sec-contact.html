@@ -1,0 +1,37 @@
+<!-- ===== 문의하기 + 실시간 문의 ===== -->
+<section class="sec dark" id="contact">
+  <div class="wrap">
+    <h2 class="sec-title">문의하기</h2>
+    <p class="sec-desc">남겨주시면 빠르게 연락드리겠습니다.</p>
+    <div class="contact-grid">
+      <form class="card inq" id="inqForm" novalidate>
+        <div class="row2">
+          <label>이름<input id="iName" name="name" type="text" autocomplete="name" required placeholder="홍길동"></label>
+          <label>연락처<input id="iPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="010-0000-0000"></label>
+        </div>
+        <label>문의 품목
+          <select id="iType" name="type">
+            <option>순금시세</option><option>18K시세</option><option>14K시세</option><option>백금시세</option><option>은시세</option>
+            <option>골드바 구매</option><option>명품시계</option><option>다이아몬드</option><option>기타</option>
+          </select>
+        </label>
+        <label>문의 내용<textarea id="iMsg" name="message" rows="4" placeholder="예) 18K 목걸이 10g 정도 매입 문의드립니다."></textarea></label>
+        <label class="agree"><input id="iAgree" type="checkbox" required> 개인정보 수집·이용(이름, 연락처 / 상담 목적)에 동의합니다. <button type="button" class="link" data-modal="privacy">보기</button></label>
+        <button class="btn gold full" type="submit" id="iSubmit">문의 접수하기</button>
+        <p class="inq-msg" id="inqMsg" role="status"></p>
+        <div class="inq-alt">
+          <a class="btn line" data-brand-tel href="#">전화 상담</a>
+          <a class="btn kakao" data-kakao href="#">카카오톡 상담</a>
+        </div>
+      </form>
+      <aside class="card help">
+        <h3>바로 상담하기</h3>
+        <a class="help-row" data-brand-tel href="#"><span class="hi">☎</span><span><small>매장 전화</small><b data-brand="phone">-</b></span></a>
+        <a class="help-row" data-brand-tel2 href="#"><span class="hi">☏</span><span><small>휴대폰</small><b data-brand="phone2">-</b></span></a>
+        <a class="help-row" data-kakao href="#"><span class="hi kk">Ch</span><span><small>카카오톡 ID (눌러서 복사)</small><b data-brand="kakaoId">kegold</b></span></a>
+        <div class="help-row"><span class="hi">⏱</span><span><small>영업시간</small><b>24시간 매입·판매</b><small>오전 10시~오후 8시 매장 운영 · 이후 매장·출장 예약</small></span></div>
+        <div class="help-row"><span class="hi">⌂</span><span><small>강서본점</small><b data-brand="address">-</b><small data-brand="addressNote">-</small></span></div>
+      </aside>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,39 @@
+<!-- ===== 시세 차트 ===== -->
+<section class="sec chart-sec" id="chart">
+  <div class="wrap">
+    <h2 class="sec-title">시세 차트</h2>
+    <p class="sec-desc">국내 금시세 추이와 국제 금·은·백금, 환율 차트를 실시간으로 제공합니다.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>국내 순금 1돈 시세 추이 <small>(내가 팔 때 기준, 원)</small></h3>
+        <div class="seg" id="rangeSeg">
+          <button data-r="30" class="on">1개월</button>
+          <button data-r="90">3개월</button>
+          <button data-r="365">1년</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="krwChart"></canvas></div>
+      <p class="chart-note" id="krwNote"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>국제 시세 실시간 차트</h3>
+        <div class="seg" id="tvSeg">
+          <button data-s="OANDA:XAUUSD" class="on">금</button>
+          <button data-s="OANDA:XAGUSD">은</button>
+          <button data-s="OANDA:XPTUSD">백금</button>
+          <button data-s="FX_IDC:USDKRW">환율</button>
+        </div>
+      </div>
+      <div class="tv-box" id="tv-chart"></div>
+    </div>
+
+    <div class="minis">
+      <div class="mini" id="tv-mini-1"></div>
+      <div class="mini" id="tv-mini-2"></div>
+      <div class="mini" id="tv-mini-3"></div>
+    </div>
+  </div>
+</section>

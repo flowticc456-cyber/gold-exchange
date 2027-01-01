@@ -74,6 +74,27 @@ async function news() {
   return [];
 }
 
+// 한국금거래소(koreagoldx.co.kr) 고시 시세 — 1돈(3.75g) 기준, 살 때는 VAT 포함
+async function kgx() {
+  const res = await fetch("https://www.koreagoldx.co.kr/api/main", {
+    method: "POST",
+    headers: { ...UA, "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", Origin: "https://www.koreagoldx.co.kr", Referer: "https://www.koreagoldx.co.kr/" },
+    body: "{}"
+  });
+  if (!res.ok) throw new Error("kgx " + res.status);
+  const p = (await res.json()).officialPrice4;
+  if (!p || !p.s_pure) throw new Error("kgx no data");
+  const n = (v) => (v == null ? null : Number(v));
+  return {
+    date: p.date,
+    pure: { buy: n(p.s_pure), sell: n(p.p_pure) },
+    k18: { buy: n(p.s_18k), sell: n(p.p_18k) },
+    k14: { buy: n(p.s_14k), sell: n(p.p_14k) },
+    pt: { buy: n(p.s_white), sell: n(p.p_white) },
+    ag: { buy: n(p.s_silver), sell: n(p.p_silver) }
+  };
+}
+
 async function main() {
   let data = { history: [] };
   try { data = JSON.parse(await readFile(PRICES, "utf8")); } catch {}
@@ -89,7 +110,9 @@ async function main() {
   const entry = { d: today, xau: r(cur.xau, 2), xag: r(cur.xag, 3), xpt: r(cur.xpt, 2), usdkrw: r(cur.usdkrw, 2) };
   history = history.filter((h) => h.d !== today).concat(entry).slice(-400);
 
-  const out = { updatedAt: new Date().toISOString(), sample: false, source: "gold-api.com, open.er-api.com, Yahoo Finance(history)", current: entry, history };
+  let kg = data.kgx || null;
+  try { kg = await kgx(); console.log("kgx:", kg.pure); } catch (e) { console.warn("kgx failed", e.message); }
+  const out = { updatedAt: new Date().toISOString(), sample: false, source: "gold-api.com, open.er-api.com, Yahoo Finance(history), 한국금거래소(제품가)", current: entry, kgx: kg, history };
   await writeFile(PRICES, JSON.stringify(out, null, 0).replace(/},{/g, "},\n{") + "\n");
   console.log("prices updated", entry);
 

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kegold.co.kr/sitemap.xml

@@ -20,7 +20,7 @@
     document.querySelectorAll("[data-brand-mail]").forEach(function (el) { el.href = "mailto:" + b.email; });
     $("year").textContent = new Date().getFullYear();
     var d = new Date();
-    $("today").textContent = d.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "long" });
+    $("today").textContent = kstDate(d).replace(/-/g, ".");
   }
 
   /* ---------- 시세 계산 ---------- */
@@ -73,13 +73,14 @@
 
   /* ---------- 렌더링 ---------- */
   function chg(now, before) {
-    if (now == null || before == null) return '<span class="chg flat">&nbsp;</span>';
+    if (now == null || before == null || !before) return '<span class="chg flat">0% <i></i> 0</span>';
     var d = now - before, c = d > 0 ? "up" : d < 0 ? "down" : "flat";
-    return '<span class="chg ' + c + '">' + fmt(Math.abs(d)) + "</span>";
+    var pct = Math.abs(d / before * 100);
+    return '<span class="chg ' + c + '">' + (Math.round(pct * 100) / 100) + "% <i></i> " + fmt(Math.abs(d)) + "</span>";
   }
-  function cell(v, pv, txt) {
+  function cell(v, pv, txt, note) {
     if (txt) return '<div class="pv"><b class="txt">' + txt + "</b></div>";
-    return '<div class="pv"><b class="num">' + fmt(v) + "</b>" + chg(v, pv) + "</div>";
+    return '<div class="pv"><b class="num">' + fmt(v) + "원</b>" + chg(v, pv) + (note ? '<em class="pv-note">' + note + "</em>" : "") + "</div>";
   }
   var lastBoard = "";
   function renderBoard() {
@@ -87,12 +88,12 @@
     if (!now) { $("board").innerHTML = '<p style="text-align:center;padding:30px 0;color:#9fb5a9">시세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
     var g = function (o, k) { return o && o[k] != null ? o[k] : null; };
     var rows = [
-      ["24K 금시세", "순금 99.9%", cell(now.gold24.buy, g(pv.gold24, "buy")), cell(now.gold24.sell, g(pv.gold24, "sell"))],
-      ["18K 금시세", "75%", cell(0, 0, "제품시세적용"), cell(now.gold18.sell, g(pv.gold18, "sell"))],
-      ["14K 금시세", "58.5%", cell(0, 0, "제품시세적용"), cell(now.gold14.sell, g(pv.gold14, "sell"))]
+      ["순금시세", "Gold24k-3.75g", cell(now.gold24.buy, g(pv.gold24, "buy")), cell(now.gold24.sell, g(pv.gold24, "sell"))],
+      ["18K 금시세", "Gold18k-3.75g", cell(0, 0, "제품시세적용"), cell(now.gold18.sell, g(pv.gold18, "sell"))],
+      ["14K 금시세", "Gold14k-3.75g", cell(0, 0, "제품시세적용"), cell(now.gold14.sell, g(pv.gold14, "sell"))]
     ];
-    if (now.platinum) rows.push(["백금시세", "Pt 99.95%", cell(now.platinum.buy, g(pv.platinum, "buy")), cell(now.platinum.sell, g(pv.platinum, "sell"))]);
-    if (now.silver) rows.push(["은시세", "Ag 99.99%", cell(now.silver.buy, g(pv.silver, "buy")), cell(now.silver.sell, g(pv.silver, "sell"))]);
+    if (now.platinum) rows.push(["백금시세", "Platinum-3.75g", cell(now.platinum.buy, g(pv.platinum, "buy")), cell(now.platinum.sell, g(pv.platinum, "sell"), null, "(자사백금바기준)")]);
+    if (now.silver) rows.push(["은시세", "Silver-3.75g", cell(now.silver.buy, g(pv.silver, "buy")), cell(now.silver.sell, g(pv.silver, "sell"), null, "(자사실버바기준)")]);
     var html = rows.map(function (r) { return '<div class="brow"><h4>' + r[0] + "<small>" + r[1] + "</small></h4>" + r[2] + r[3] + "</div>"; }).join("");
     if (html !== lastBoard) {
       $("board").innerHTML = html;

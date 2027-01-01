@@ -217,7 +217,7 @@
     box.firstChild.appendChild(s);
   }
   function tvChart(sym) {
-    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(48,60,58,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
+    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(13,50,34,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
   }
   function initTV() {
     tv("tv-ticker", "ticker-tape", {

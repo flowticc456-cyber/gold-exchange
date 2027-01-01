@@ -181,7 +181,7 @@
     var data = {
       labels: pts.map(function (p) { return p.d.slice(5).replace("-", "."); }),
       datasets: [
-        { label: "내가 팔 때", data: pts.map(function (p) { return p.v; }), borderColor: "#C5B28E", backgroundColor: function (ctx) { var a = ctx.chart.chartArea; if (!a) return "rgba(197,178,142,.2)"; var gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, "rgba(197,178,142,.35)"); gr.addColorStop(1, "rgba(197,178,142,0)"); return gr; }, fill: true, tension: .3, pointRadius: pts.length > 40 ? 0 : 3, borderWidth: 2 },
+        { label: "내가 팔 때", data: pts.map(function (p) { return p.v; }), borderColor: "#E7C78E", backgroundColor: function (ctx) { var a = ctx.chart.chartArea; if (!a) return "rgba(231,199,142,.2)"; var gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, "rgba(231,199,142,.35)"); gr.addColorStop(1, "rgba(231,199,142,0)"); return gr; }, fill: true, tension: .3, pointRadius: pts.length > 40 ? 0 : 3, borderWidth: 2 },
         { label: "내가 살 때", data: pts.map(function (p) { return p.b; }), borderColor: "#8d9b95", borderDash: [4, 4], fill: false, tension: .3, pointRadius: 0, borderWidth: 1.5 }
       ]
     };
@@ -216,7 +216,7 @@
     box.firstChild.appendChild(s);
   }
   function tvChart(sym) {
-    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(40,49,47,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
+    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(48,60,58,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
   }
   function initTV() {
     tv("tv-ticker", "ticker-tape", {
@@ -227,7 +227,7 @@
       showSymbolLogo: true, isTransparent: true, displayMode: "adaptive", colorTheme: "dark", locale: "kr"
     });
     tvChart("OANDA:XAUUSD");
-    var mini = { width: "100%", height: "100%", locale: "kr", dateRange: "1M", colorTheme: "dark", isTransparent: true, autosize: true, trendLineColor: "rgba(197,178,142,1)", underLineColor: "rgba(197,178,142,0.15)" };
+    var mini = { width: "100%", height: "100%", locale: "kr", dateRange: "1M", colorTheme: "dark", isTransparent: true, autosize: true, trendLineColor: "rgba(231,199,142,1)", underLineColor: "rgba(231,199,142,0.15)" };
     tv("tv-mini-1", "mini-symbol-overview", Object.assign({ symbol: "OANDA:XAUUSD" }, mini));
     tv("tv-mini-2", "mini-symbol-overview", Object.assign({ symbol: "OANDA:XAGUSD" }, mini));
     tv("tv-mini-3", "mini-symbol-overview", Object.assign({ symbol: "FX_IDC:USDKRW" }, mini));

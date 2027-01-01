@@ -33,7 +33,7 @@
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=6">
+<link rel="stylesheet" href="assets/css/style.css?v=7">
 </head>
 <body>
 
@@ -78,18 +78,17 @@
       <a class="notice-text" id="noticeText" href="#price">오늘의 금시세 소식을 불러오는 중입니다…</a>
     </div>
 
-    <div class="meta">
-      <span>단위: 3.75g (1돈, 자사골드바 기준)</span>
-      <span id="today">-</span>
-    </div>
-
     <div class="board glass">
+      <div class="board-title">
+        <h2><span data-brand="name">한국평가금거래소</span> 오늘의 금시세</h2>
+        <span class="board-date" id="today">-</span>
+      </div>
       <div class="board-head">
-        <span></span><b>내가 살 때</b><b>내가 팔 때</b>
+        <span></span><b>내가 살 때 <small>(VAT포함)</small></b><b>내가 팔 때</b>
       </div>
       <div id="board"></div>
       <p class="board-foot">
-        <span id="updated">시세 불러오는 중…</span>
+        <span>단위: 3.75g (1돈) · <span id="updated">시세 불러오는 중…</span></span>
         <span class="live-dot" id="liveDot">LIVE</span>
       </p>
     </div>
@@ -376,8 +375,8 @@
   </div>
 </div>
 
-<script src="assets/js/config.js?v=6"></script>
+<script src="assets/js/config.js?v=7"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="assets/js/app.js?v=6"></script>
+<script src="assets/js/app.js?v=7"></script>
 </body>
 </html>

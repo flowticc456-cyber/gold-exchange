@@ -1,4 +1,4 @@
-{"updatedAt":"2027-01-01T06:58:38.672Z","sample":false,"source":"gold-api.com, open.er-api.com, Yahoo Finance(history)","current":{"d":"2027-01-01","xau":3577.63,"xag":42.262,"xpt":1454.53,"usdkrw":1329.67},"history":[{"d":"2025-12-30","xau":4386.3,"xag":77.374,"xpt":2232.3,"usdkrw":1434.71},
+{"updatedAt":"2027-01-01T07:01:37.350Z","sample":false,"source":"gold-api.com, open.er-api.com, Yahoo Finance(history)","current":{"d":"2027-01-01","xau":3577.63,"xag":42.262,"xpt":1454.53,"usdkrw":1329.67},"history":[{"d":"2025-12-30","xau":4386.3,"xag":77.374,"xpt":2232.3,"usdkrw":1434.71},
 {"d":"2025-12-31","xau":4341.1,"xag":70.134,"xpt":2034.5,"usdkrw":1437.91},
 {"d":"2026-01-02","xau":4329.6,"xag":70.556,"xpt":2125.7,"usdkrw":1443.64},
 {"d":"2026-01-05","xau":4451.5,"xag":76.164,"xpt":2269.5,"usdkrw":1440.48},

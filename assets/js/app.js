@@ -1,4 +1,4 @@
-/* 임시 금거래소 - 메인 스크립트 */
+/* 한국평가금거래소 - 메인 스크립트 */
 (function () {
   "use strict";
   var C = window.SITE_CONFIG;
@@ -181,8 +181,8 @@
     var data = {
       labels: pts.map(function (p) { return p.d.slice(5).replace("-", "."); }),
       datasets: [
-        { label: "내가 팔 때", data: pts.map(function (p) { return p.v; }), borderColor: "#e2b85c", backgroundColor: function (ctx) { var a = ctx.chart.chartArea; if (!a) return "rgba(226,184,92,.2)"; var gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, "rgba(226,184,92,.35)"); gr.addColorStop(1, "rgba(226,184,92,0)"); return gr; }, fill: true, tension: .3, pointRadius: pts.length > 40 ? 0 : 3, borderWidth: 2 },
-        { label: "내가 살 때", data: pts.map(function (p) { return p.b; }), borderColor: "#6f9a84", borderDash: [4, 4], fill: false, tension: .3, pointRadius: 0, borderWidth: 1.5 }
+        { label: "내가 팔 때", data: pts.map(function (p) { return p.v; }), borderColor: "#C5B28E", backgroundColor: function (ctx) { var a = ctx.chart.chartArea; if (!a) return "rgba(197,178,142,.2)"; var gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, "rgba(197,178,142,.35)"); gr.addColorStop(1, "rgba(197,178,142,0)"); return gr; }, fill: true, tension: .3, pointRadius: pts.length > 40 ? 0 : 3, borderWidth: 2 },
+        { label: "내가 살 때", data: pts.map(function (p) { return p.b; }), borderColor: "#8d9b95", borderDash: [4, 4], fill: false, tension: .3, pointRadius: 0, borderWidth: 1.5 }
       ]
     };
     if (state.chart) { state.chart.data = data; state.chart.update("none"); return; }
@@ -216,7 +216,7 @@
     box.firstChild.appendChild(s);
   }
   function tvChart(sym) {
-    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(11,36,25,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
+    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(40,49,47,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
   }
   function initTV() {
     tv("tv-ticker", "ticker-tape", {
@@ -227,7 +227,7 @@
       showSymbolLogo: true, isTransparent: true, displayMode: "adaptive", colorTheme: "dark", locale: "kr"
     });
     tvChart("OANDA:XAUUSD");
-    var mini = { width: "100%", height: "100%", locale: "kr", dateRange: "1M", colorTheme: "dark", isTransparent: true, autosize: true, trendLineColor: "rgba(226,184,92,1)", underLineColor: "rgba(226,184,92,0.15)" };
+    var mini = { width: "100%", height: "100%", locale: "kr", dateRange: "1M", colorTheme: "dark", isTransparent: true, autosize: true, trendLineColor: "rgba(197,178,142,1)", underLineColor: "rgba(197,178,142,0.15)" };
     tv("tv-mini-1", "mini-symbol-overview", Object.assign({ symbol: "OANDA:XAUUSD" }, mini));
     tv("tv-mini-2", "mini-symbol-overview", Object.assign({ symbol: "OANDA:XAGUSD" }, mini));
     tv("tv-mini-3", "mini-symbol-overview", Object.assign({ symbol: "FX_IDC:USDKRW" }, mini));
@@ -307,9 +307,63 @@
     addEventListener("keydown", function (e) { if (e.key === "Escape") m.hidden = true; });
   }
 
+  /* ---------- 문의 접수 + 실시간 문의판 (실제 접수 건만 표시) ---------- */
+  function initInquiry() {
+    var f = $("inqForm"); if (!f) return;
+    var EP = (C.inquiry && C.inquiry.endpoint) || "";
+    var msg = $("inqMsg");
+    var say = function (t, err) { msg.textContent = t; msg.classList.toggle("err", !!err); };
+    $("iPhone").addEventListener("input", function (e) {
+      var d = e.target.value.replace(/\D/g, "").slice(0, 11);
+      e.target.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3") : d.length > 3 ? d.replace(/(\d{3})(\d+)/, "$1-$2") : d;
+    });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = { name: $("iName").value.trim(), phone: $("iPhone").value.trim(), type: $("iType").value, message: $("iMsg").value.trim() };
+      if (!data.name) return say("이름을 입력해 주세요.", true);
+      if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(data.phone)) return say("연락처를 정확히 입력해 주세요.", true);
+      if (!$("iAgree").checked) return say("개인정보 수집·이용에 동의해 주세요.", true);
+      if (!EP) {
+        var body = "이름: " + data.name + "\n연락처: " + data.phone + "\n품목: " + data.type + "\n내용: " + data.message;
+        location.href = "mailto:" + C.brand.email + "?subject=" + encodeURIComponent("[홈페이지 문의] " + data.type) + "&body=" + encodeURIComponent(body);
+        return say("이메일 앱이 열리면 전송을 눌러주세요. 급하신 경우 전화나 카카오톡으로 연락 주세요.");
+      }
+      $("iSubmit").disabled = true; say("접수 중입니다…");
+      fetch(EP, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) })
+        .then(function () { f.reset(); say("문의가 접수되었습니다. 곧 연락드리겠습니다."); setTimeout(loadLive, 1500); })
+        .catch(function () { say("접수에 실패했습니다. 전화나 카카오톡으로 연락 주세요.", true); })
+        .then(function () { $("iSubmit").disabled = false; });
+    });
+    function render(rows) {
+      var tr = $("liveTrack");
+      if (!rows.length) {
+        tr.className = "live-track";
+        tr.innerHTML = '<div class="live-empty">아직 접수된 문의가 없습니다.<br>왼쪽에서 첫 문의를 남겨주세요.</div>';
+        return;
+      }
+      var row = function (r) {
+        var done = /완료/.test(r.status || "");
+        return '<div class="live-row"><span>' + esc(r.date || "") + '</span><span class="st ' + (done ? "done" : "new") + '">' + (done ? "상담완료" : "접수") + "</span><span>" + esc(r.name || "") + "</span><span>" + esc(r.phone || "") + "</span><span>" + esc(r.type || "") + "</span></div>";
+      };
+      var html = rows.map(row).join("");
+      var roll = rows.length > 6;
+      tr.innerHTML = roll ? html + html : html;   // 목록이 길면 같은 목록을 이어 붙여 끊김 없이 순환
+      tr.className = "live-track" + (roll ? " roll" : "");
+      tr.style.setProperty("--dur", rows.length * 3 + "s");
+    }
+    function loadLive() {
+      if (!EP) return render([]);
+      fetch(EP + (EP.indexOf("?") > -1 ? "&" : "?") + "list=1&t=" + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (j) { render((j.items || []).slice(0, 30)); })
+        .catch(function () { render([]); });
+    }
+    loadLive(); setInterval(loadLive, 60000);
+  }
+
   /* ---------- 시작 ---------- */
   function refresh() { return loadLive().then(function () { findPrev(); renderBoard(); }); }
-  applyBrand(); initNav(); initModal(); initDust(); initNews(); initTV();
+  applyBrand(); initNav(); initModal(); initInquiry(); initDust(); initNews(); initTV();
   loadStatic().then(function () { findPrev(); renderBoard(); return refresh(); });
   setInterval(refresh, (C.live.refreshSec || 60) * 1000);
 })();

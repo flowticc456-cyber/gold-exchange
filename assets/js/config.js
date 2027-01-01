@@ -1,11 +1,11 @@
 /* =========================================================
- * 임시 금거래소 - 사이트 설정 파일
+ * 한국평가금거래소 - 사이트 설정 파일
  * 상호, 대표자, 연락처, 시세 계산 비율은 여기서만 고치면 됩니다.
  * ========================================================= */
 window.SITE_CONFIG = {
   brand: {
-    name: "임시 금거래소",
-    nameEn: "IMSI GOLD EXCHANGE",
+    name: "한국평가금거래소",
+    nameEn: "KOREA EVALUATION GOLD",
     owner: "길호진",
     bizNo: "000-00-00000 (임시)",
     email: "info@example.com",
@@ -43,6 +43,13 @@ window.SITE_CONFIG = {
   /* 시세를 직접 입력하고 싶을 때: null 대신 값을 넣으면 자동 계산보다 우선 적용
    * 예) manual: { gold24: { buy: 670000, sell: 610000 }, gold18: { sell: 450000 } } */
   manual: null,
+
+  /* 문의 접수 / 실시간 문의판
+   * 구글 시트 연결 후 Apps Script 웹앱 주소를 넣으면 작동합니다 (scripts/google-apps-script.gs 참고).
+   * 비어 있으면 문의는 이메일 앱으로 보내고, 실시간 문의판에는 안내 문구가 표시됩니다. */
+  inquiry: {
+    endpoint: ""
+  },
 
   /* 실시간 데이터 소스 (브라우저에서 직접 호출, CORS 허용 API) */
   live: {

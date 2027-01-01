@@ -31,6 +31,25 @@ window.SITE_CONFIG = {
     silver:   { buy: 1.14,  sell: 0.97 }
   },
 
+  /* 제품안내 가격 기준
+   * 기본: 이 사이트의 순금 시세(내가 살 때)를 따라갑니다.
+   * 한국금거래소·한국표준금거래소 등 다른 고시가를 따르고 싶으면 아래에 그날 고시가(1돈, 살 때 VAT 포함)를 입력하세요.
+   * 예) referencePrice: { label: "한국금거래소", gold24Buy: 675000, silverBuy: 7570, date: "2027-01-01" } */
+  referencePrice: null,
+
+  /* 제품 목록: 가격 = 기준시세(1g당) × 무게(g) × (1 + markup) + labor(공임, 원)
+   * metal: "gold" 또는 "silver" / img: bar, ring, medal, silver */
+  products: [
+    { name: "골드바 3.75g",  spec: "1돈 · 순도 99.99%",  metal: "gold",   g: 3.75,  markup: 0.03,  labor: 0,     img: "bar" },
+    { name: "골드바 10g",    spec: "순도 99.99%",        metal: "gold",   g: 10,    markup: 0.025, labor: 0,     img: "bar" },
+    { name: "골드바 37.5g",  spec: "10돈 · 순도 99.99%", metal: "gold",   g: 37.5,  markup: 0.02,  labor: 0,     img: "bar" },
+    { name: "골드바 100g",   spec: "순도 99.99%",        metal: "gold",   g: 100,   markup: 0.015, labor: 0,     img: "bar" },
+    { name: "순금 돌반지",   spec: "1돈 · 24K",          metal: "gold",   g: 3.75,  markup: 0,     labor: 40000, img: "ring" },
+    { name: "순금 기념메달", spec: "5돈 · 24K",          metal: "gold",   g: 18.75, markup: 0,     labor: 60000, img: "medal" },
+    { name: "골드바 1kg",    spec: "순도 99.99%",        metal: "gold",   g: 1000,  markup: 0.01,  labor: 0,     img: "bar" },
+    { name: "실버바 1kg",    spec: "순도 99.99%",        metal: "silver", g: 1000,  markup: 0,     labor: 0,     img: "silver" }
+  ],
+
   /* 제품별 매입시세: 24K 매입가(1돈)에서 차감할 금액 */
   productOffsets: [
     { name: "골드바", off: 0 },

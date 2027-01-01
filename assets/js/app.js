@@ -143,21 +143,22 @@
   var RING = '<svg viewBox="0 0 200 150"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#e2b85c"/><stop offset="1" stop-color="#8a5f1e"/></linearGradient></defs><ellipse cx="100" cy="82" rx="58" ry="46" fill="none" stroke="url(#gr)" stroke-width="16"/><text x="100" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#e2b85c" font-family="serif">福</text></svg>';
   var MEDAL = '<svg viewBox="0 0 200 150"><defs><radialGradient id="gm"><stop offset="0" stop-color="#fff2c4"/><stop offset=".6" stop-color="#e2b85c"/><stop offset="1" stop-color="#8a5f1e"/></radialGradient></defs><circle cx="100" cy="76" r="56" fill="url(#gm)"/><circle cx="100" cy="76" r="44" fill="none" stroke="#7a5418" stroke-width="2"/><path d="M100 46l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#7a5418"/></svg>';
   function renderProducts(now) {
-    var g24 = now.gold24.buy / C.unitGram;
-    var sv = now.silver ? now.silver.buy / C.unitGram : null;
-    var list = [
-      ["골드바 3.75g", "1돈 · 순도 99.99%", BAR("3.75g", 1), g24 * 3.75 * 1.03],
-      ["골드바 10g", "순도 99.99%", BAR("10g", 2), g24 * 10 * 1.025],
-      ["골드바 37.5g", "10돈 · 순도 99.99%", BAR("37.5g", 3), g24 * 37.5 * 1.02],
-      ["골드바 100g", "순도 99.99%", BAR("100g", 4), g24 * 100 * 1.015],
-      ["순금 돌반지", "1돈 · 24K", RING, g24 * 3.75 + 40000],
-      ["순금 기념메달", "5돈 · 24K", MEDAL, g24 * 18.75 + 60000],
-      ["골드바 1kg", "순도 99.99%", BAR("1kg", 5), g24 * 1000 * 1.01],
-      ["실버바 1kg", "순도 99.99%", SILVER, sv ? sv * 1000 : null]
-    ];
-    $("products").innerHTML = list.map(function (p) {
-      return '<article class="prd"><div class="prd-img">' + p[2] + '</div><div class="prd-body"><h4>' + p[0] + "</h4><small>" + p[1] + "</small><b>" + (p[3] ? fmt(Math.round(p[3] / 1000) * 1000) + "원~" : "가격 문의") + "</b></div></article>";
+    var ref = C.referencePrice, useRef = ref && ref.gold24Buy;
+    var perG = {
+      gold: (useRef ? ref.gold24Buy : now.gold24.buy) / C.unitGram,
+      silver: useRef && ref.silverBuy ? ref.silverBuy / C.unitGram : (now.silver ? now.silver.buy / C.unitGram : null)
+    };
+    var IMG = { ring: RING, medal: MEDAL, silver: SILVER };
+    $("products").innerHTML = (C.products || []).map(function (p, i) {
+      var base = perG[p.metal];
+      var price = base ? base * p.g * (1 + (p.markup || 0)) + (p.labor || 0) : null;
+      var img = p.img === "bar" ? BAR(p.name.replace(/^골드바\s*/, ""), i) : (IMG[p.img] || BAR("", i));
+      return '<article class="prd"><div class="prd-img">' + img + '</div><div class="prd-body"><h4>' + esc(p.name) + "</h4><small>" + esc(p.spec || "") + "</small><b>" + (price ? fmt(Math.round(price / 1000) * 1000) + "원~" : "가격 문의") + "</b></div></article>";
     }).join("");
+    var src = $("productSrc");
+    if (src) src.textContent = useRef
+      ? (ref.label || "고시") + " 시세 기준 (순금 1돈 내가 살 때 " + fmt(ref.gold24Buy) + "원, VAT 포함" + (ref.date ? " · " + ref.date : "") + "). 공임·제품 상태에 따라 실제 판매가는 달라질 수 있습니다."
+      : "위 오늘의 금시세(순금 1돈 내가 살 때 " + fmt(now.gold24.buy) + "원) 기준 예상가입니다. 공임·제품 상태에 따라 실제 판매가는 달라질 수 있습니다.";
   }
 
   /* ---------- 계산기 ---------- */

@@ -27,6 +27,52 @@ jobs:
       - name: 시세·뉴스 수집
         run: node scripts/update-data.mjs
         continue-on-error: true
+      - name: 한국금거래소 수집 도구 설치
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kegold" playwright@1.57.0
+          "$RUNNER_TEMP/kegold/node_modules/.bin/playwright" install --with-deps chromium
+      - name: 한국금거래소 고시 시세 수집
+        timeout-minutes: 6
+        continue-on-error: true
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from 'node:fs/promises';
+          const { chromium } = await import(process.env.RUNNER_TEMP + '/kegold/node_modules/playwright/index.mjs');
+          const file = 'data/korea-gold.json';
+          let old = {}; try { old = JSON.parse(await readFile(file, 'utf8')); } catch {}
+          const browser = await chromium.launch({headless:true});
+          try {
+            const page = await browser.newPage();
+            const base = 'https://www.koreagoldx.co.kr/price/';
+            async function rows(kind, count) {
+              await page.goto(base + kind, {waitUntil:'domcontentloaded', timeout:60000});
+              await page.locator('#example-table .tabulator-row').first().waitFor({timeout:30000});
+              const raw = await page.locator('#example-table .tabulator-row').evaluateAll(rs => rs.map(r => Array.from(r.querySelectorAll('.tabulator-cell'), c => c.textContent.trim())));
+              return raw.map(c => {
+                if (c.length !== count || !/^\d{4}\.\d{2}\.\d{2}$/.test(c[0])) throw Error('Unexpected '+kind+' table');
+                const values = c.slice(1).map(s => { if (!/^[\d,]+$/.test(s)) throw Error('Invalid price'); const n=Number(s.replace(/,/g,'')); if(!Number.isFinite(n)||n<=0) throw Error('Invalid price'); return n; });
+                return {date:c[0].replace(/\./g,'-'),values};
+              });
+            }
+            const gold = await rows('gold',5);
+            const prices = {gold24:{buy:gold[0].values[0],sell:gold[0].values[1]},gold18:{sell:gold[0].values[2]},gold14:{sell:gold[0].values[3]}};
+            const prior = gold.find(r => r.date < gold[0].date);
+            const previous = prior ? {gold24:{buy:prior.values[0],sell:prior.values[1]},gold18:{sell:prior.values[2]},gold14:{sell:prior.values[3]}} : {};
+            const dates = {gold:gold[0].date};
+            for (const [kind,key] of [['silver','silver'],['platinum','platinum']]) {
+              try { const metal=await rows(kind,3); prices[key]={buy:metal[0].values[0],sell:metal[0].values[1]}; dates[key]=metal[0].date; const p=metal.find(r=>r.date<metal[0].date); if(p)previous[key]={buy:p.values[0],sell:p.values[1]}; }
+              catch(e) { console.warn(kind+' unavailable:',e.message); }
+            }
+            const history = new Map((old.history||[]).map(r=>[r.d,r]));
+            for(const r of [...gold].reverse()) history.set(r.date,{d:r.date,b:r.values[0],v:r.values[1]});
+            const data={source:'한국금거래소',sourceUrl:base+'gold',unitGram:3.75,updatedAt:new Date().toISOString(),date:gold[0].date,dates,prices,previous,history:[...history.values()].sort((a,b)=>a.d.localeCompare(b.d)).slice(-400),stale:false};
+            await writeFile(file,JSON.stringify(data,null,2)+'\n');
+            console.log('한국금거래소 수집 완료',data.date,JSON.stringify(prices));
+          } catch(e) {
+            if(old.prices) await writeFile(file,JSON.stringify({...old,stale:true,lastAttemptAt:new Date().toISOString()},null,2)+'\n');
+            throw e;
+          } finally { await browser.close(); }
+          NODE
       - name: 변경사항 커밋
         run: |
           git config user.name "github-actions[bot]"

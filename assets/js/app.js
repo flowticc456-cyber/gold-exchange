@@ -58,15 +58,6 @@
     return o;
   }
 
-  function domestic() { return state.korea && state.korea.prices || null; }
-  function loadKorea() {
-    return loadJSON('/data/korea-gold.json?t=' + Date.now()).then(function(j) {
-      if (j.source !== '한국금거래소' || j.unitGram !== 3.75 || !j.prices || !j.prices.gold24 || !j.prices.gold18 || !j.prices.gold14 || !j.updatedAt || !isFinite(Date.parse(j.updatedAt))) throw Error('Invalid domestic prices');
-      [j.prices.gold24.buy,j.prices.gold24.sell,j.prices.gold18.sell,j.prices.gold14.sell].forEach(function(n){if(typeof n !== 'number' || !isFinite(n) || n<=0) throw Error('Invalid price');});
-      state.korea = j; state.koreaError = false;
-    }).catch(function(){state.koreaError = true;});
-  }
-
   /* ---------- 데이터 로드 ---------- */
   function loadJSON(url) {
     return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -99,7 +90,7 @@
 
   /* ---------- 렌더링 ---------- */
   function chg(now, before) {
-    if (now == null || before == null || !before) return '<span class="chg flat">비교 자료 없음</span>';
+    if (now == null || before == null || !before) return '<span class="chg flat">0% <i></i> 0</span>';
     var d = now - before, c = d > 0 ? "up" : d < 0 ? "down" : "flat";
     var pct = Math.abs(d / before * 100);
     return '<span class="chg ' + c + '">' + (Math.round(pct * 100) / 100) + "% <i></i> " + fmt(Math.abs(d)) + "</span>";
@@ -110,9 +101,9 @@
   }
   var lastBoard = "";
   function renderBoard() {
-    var now = domestic(), pv = state.korea && state.korea.previous || {};
+    var now = compute(state.current), pv = compute(state.prev) || {};
     if (!$("board")) { if (now) { renderIntl(); renderProducts(now); calc(); } renderKrwChart(); return; }
-    if (!now) { $("board").innerHTML = '<p class="board-foot">한국금거래소 고시 시세를 아직 불러오지 못했습니다. 수집 후 자동 표시됩니다.</p>'; if ($("updated")) $("updated").textContent = "고시 시세 수집 대기"; renderIntl(); return; }
+    if (!now) { $("board").innerHTML = '<p class="board-foot">시세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
     var g = function (o, k) { return o && o[k] != null ? o[k] : null; };
     var rows = [
       ["순금시세", "Gold24k-3.75g", cell(now.gold24.buy, g(pv.gold24, "buy")), cell(now.gold24.sell, g(pv.gold24, "sell"))],
@@ -135,16 +126,10 @@
     if ($("buyback")) $("buyback").innerHTML = items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><b>" + fmt(i[1]) + "</b></li>"; }).join("");
 
     // 업데이트 시각
-    var t = state.korea && state.korea.updatedAt ? new Date(state.korea.updatedAt) : null;
+    var t = state.updatedAt ? new Date(state.updatedAt) : null;
     var tt = t ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(t).reduce(function (a, x) { a[x.type] = x.value; return a; }, {}) : null;
-    if ($("today") && state.korea) $("today").textContent = state.korea.date.replace(/-/g,".") + " 고시";
-    if ($("updated")) {
-      var stale = state.koreaError || state.korea.stale || !t || Date.now()-t.getTime()>7200000;
-      $("updated").textContent = "한국금거래소 · 3.75g · 30분마다 수집 · " + (tt ? tt.month+"."+tt.day+" "+tt.hour+":"+tt.minute+" 수집" : "") + (stale ? " · 갱신 지연: 마지막 정상 수집값" : "") + " · 실제 거래가는 매장 확인";
-      $("updated").style.color = stale ? "#b43a32" : "";
-    }
-    var sourceLink = $("koreaSource");
-    if (!sourceLink && $("board")) { sourceLink=document.createElement("a"); sourceLink.id="koreaSource"; sourceLink.href="https://www.koreagoldx.co.kr/price/gold"; sourceLink.target="_blank"; sourceLink.rel="noopener"; sourceLink.textContent="출처: 한국금거래소 고시 시세 확인 ↗"; sourceLink.style.cssText="display:block;font-size:12px;padding:10px 16px;color:inherit"; $("board").after(sourceLink); }
+    if ($("today") && tt) $("today").textContent = tt.month + "." + tt.day + " " + tt.hour + ":" + tt.minute + " 기준";
+    if ($("updated")) $("updated").textContent = state.sample ? "(샘플 데이터)" : "";
 
     renderIntl();
     renderProducts(now);
@@ -178,7 +163,7 @@
   var MEDAL = '<svg viewBox="0 0 200 150"><defs><radialGradient id="gm"><stop offset="0" stop-color="#fff2c4"/><stop offset=".6" stop-color="#e2b85c"/><stop offset="1" stop-color="#8a5f1e"/></radialGradient></defs><circle cx="100" cy="76" r="56" fill="url(#gm)"/><circle cx="100" cy="76" r="44" fill="none" stroke="#7a5418" stroke-width="2"/><path d="M100 46l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#7a5418"/></svg>';
   function renderProducts(now) {
     if (!$("products")) return;
-    var ref = state.korea ? {gold24Buy:now.gold24.buy,silverBuy:now.silver && now.silver.buy,label:"한국금거래소",date:state.korea.date} : C.referencePrice, useRef = ref && ref.gold24Buy;
+    var ref = C.referencePrice, useRef = ref && ref.gold24Buy;
     var perG = {
       gold: (useRef ? ref.gold24Buy : now.gold24.buy) / C.unitGram,
       silver: useRef && ref.silverBuy ? ref.silverBuy / C.unitGram : (now.silver ? now.silver.buy / C.unitGram : null)
@@ -198,7 +183,7 @@
 
   /* ---------- 계산기 ---------- */
   function calc() {
-    var now = domestic(); if (!now || !$("cPurity")) return;
+    var now = compute(state.current); if (!now || !$("cPurity")) return;
     var pur = $("cPurity").value, w = parseFloat($("cWeight").value) || 0;
     var grams = $("cUnit").value === "don" ? w * C.unitGram : w;
     var per = { "24": now.gold24.sell, "18": now.gold18.sell, "14": now.gold14.sell, pt: now.platinum && now.platinum.sell, ag: now.silver && now.silver.sell }[pur];
@@ -210,9 +195,11 @@
   function renderKrwChart() {
     if (!window.Chart || !$("krwChart")) return;
     var today = kstDate();
-    var pts = state.korea && state.korea.history ? state.korea.history.filter(function(h){return h.d && h.b>0 && h.v>0;}) : [];
+    var pts = state.history.map(function (h) { var c = compute(h); return c && { d: h.d, v: c.gold24.sell, b: c.gold24.buy }; }).filter(Boolean);
+    var cur = compute(state.current);
+    if (cur) { pts = pts.filter(function (p) { return p.d !== today; }); pts.push({ d: today, v: cur.gold24.sell, b: cur.gold24.buy }); }
     pts = pts.slice(-state.range);
-    $("krwNote").textContent = pts.length < 3 ? "국내 시세 추이는 GitHub Actions가 매일 자동으로 누적합니다. 데이터가 쌓이면 그래프가 채워집니다." : "한국금거래소 고시 시세 · 기간: " + pts[0].d + " ~ " + pts[pts.length - 1].d;
+    $("krwNote").textContent = pts.length < 3 ? "국내 시세 추이는 GitHub Actions가 매일 자동으로 누적합니다. 데이터가 쌓이면 그래프가 채워집니다." : "기간: " + pts[0].d + " ~ " + pts[pts.length - 1].d;
     var data = {
       labels: pts.map(function (p) { return p.d.slice(5).replace("-", "."); }),
       datasets: [
@@ -374,8 +361,8 @@
   }
 
   /* ---------- 시작 ---------- */
-  function refresh() { return Promise.all([loadLive(), loadKorea()]).then(function () { findPrev(); renderBoard(); }); }
+  function refresh() { return loadLive().then(function () { findPrev(); renderBoard(); }); }
   applyBrand(); initNav(); initModal(); initInquiry(); initNews(); initTV();
-  Promise.all([loadStatic(), loadKorea()]).then(function () { findPrev(); renderBoard(); return refresh(); });
+  loadStatic().then(function () { findPrev(); renderBoard(); return refresh(); });
   setInterval(refresh, (C.live.refreshSec || 60) * 1000);
 })();

@@ -6,12 +6,17 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://kegold.co.kr/chart/</loc>
+    <loc>https://kegold.co.kr/price/</loc>
     <changefreq>hourly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kegold.co.kr/items/</loc>
+    <loc>https://kegold.co.kr/world/</loc>
+    <changefreq>hourly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kegold.co.kr/appraisal/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -21,7 +26,17 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kegold.co.kr/deal/</loc>
+    <loc>https://kegold.co.kr/news/</loc>
+    <changefreq>hourly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kegold.co.kr/branch/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kegold.co.kr/franchise/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -32,11 +47,6 @@
   </url>
   <url>
     <loc>https://kegold.co.kr/contact/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kegold.co.kr/branch/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

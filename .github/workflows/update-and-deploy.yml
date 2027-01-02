@@ -18,12 +18,14 @@ concurrency:
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 사이트 JavaScript 문법 확인
+        run: node --check assets/js/app.js
       - name: 시세·뉴스 수집
         run: node scripts/update-data.mjs
         continue-on-error: true
@@ -89,7 +91,7 @@ jobs:
 
   deploy:
     needs: update
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

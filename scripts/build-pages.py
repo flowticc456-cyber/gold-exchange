@@ -13,7 +13,7 @@ import json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, "src", "parts")
 SITE = "https://kegold.co.kr"
-V = "10"  # CSS/JS 캐시 갱신용 버전
+V = "11"  # CSS/JS 캐시 갱신용 버전
 
 
 def rd(name):
@@ -22,73 +22,55 @@ def rd(name):
 
 
 PAGES = [
-    # path, nav label, title, description, sections
-    ("/", "실시간 금시세",
+    # path, 메뉴 이름(페이지 제목), title, description, 머리 설명, sections
+    ("/", "홈",
      "한국평가금거래소 | 오늘 금시세 · 금값 · 금매입 · 골드바",
-     "한국평가금거래소(KOREA EVALUATION GOLD) 강서본점 - 오늘의 실시간 금시세(순금 1돈·18K·14K), 은시세, 백금시세. 금·은·백금·다이아몬드·명품시계 24시간 매입·판매. 마곡역 4번 출구 앞.",
-     ["price", "quick"]),
-    ("/chart/", "시세차트",
-     "시세차트 · 금값 추이와 국제 시세 | 한국평가금거래소",
-     "국내 순금 1돈 시세 추이(1개월·3개월·1년)와 국제 금·은·백금·환율 실시간 차트, 내 금 예상 매입가 계산기.",
-     ["chart", "calc"]),
-    ("/items/", "취급품목",
-     "취급품목 · 금·은·백금·고금·명품시계 매입 | 한국평가금거래소",
-     "순금·18K·14K·골드바·실버바·백금·다이아몬드, 금니·유품 등 고금·폐금, 롤렉스·까르띠에·오메가 등 명품시계까지 매입합니다.",
-     ["items"]),
+     "한국평가금거래소(KOREA EVALUATION GOLD) 강서본점 - 오늘의 금시세(순금 1돈·18K·14K), 은시세, 백금시세. 금·은·백금·다이아몬드·명품시계 24시간 매입·판매. 마곡역 4번 출구 앞.",
+     "", ["home"]),
+    ("/price/", "국내시세",
+     "국내 금시세 · 오늘 순금 1돈 가격 | 한국평가금거래소",
+     "오늘의 국내 금시세(순금·18K·14K·백금·은, 살 때·팔 때), 제품별 매입시세, 1개월·3개월·1년 시세 추이와 내 금 예상 매입가 계산기.",
+     "오늘의 살 때·팔 때 시세와 제품별 매입시세, 시세 추이를 확인하세요.", ["price"]),
+    ("/world/", "국외시세",
+     "국제 금시세 · 금·은·백금·환율 실시간 차트 | 한국평가금거래소",
+     "국제 금·은·백금 시세(USD/oz)와 원/달러 환율, 실시간 국제 시세 차트.",
+     "국내 시세의 기준이 되는 국제 금·은·백금 시세와 원/달러 환율입니다.", ["world"]),
+    ("/appraisal/", "감정·매입",
+     "감정·매입 · 금·은·백금·명품시계 매입 | 한국평가금거래소",
+     "순금·18K·14K·골드바·백금·다이아몬드, 금니·유품 등 고금, 명품시계까지. 보는 앞에서 감정하고 당일 시세로 매입합니다. 매입 절차와 준비물 안내.",
+     "보는 앞에서 순도와 중량을 확인하고, 오늘 시세대로 매입합니다.", ["appraisal"]),
     ("/product/", "제품안내",
      "제품안내 · 골드바·실버바·돌반지 가격 | 한국평가금거래소",
-     "오늘 금시세 기준 골드바(3.75g·10g·37.5g·100g·1kg), 실버바, 순금 돌반지·기념메달 예상 가격.",
-     ["product"]),
-    ("/deal/", "매입안내",
-     "매입안내 · 금 파는 방법과 준비물 | 한국평가금거래소",
-     "방문·출장 예약부터 정밀 감정, 시세 확인, 즉시 지급까지. 금·은·백금·명품시계 매입 절차와 준비물 안내.",
-     ["deal"]),
+     "오늘 금시세 기준 골드바(3.75g·10g·37.5g·100g·1kg), 실버바, 순금 돌반지 예상 가격.",
+     "골드바·실버바·순금 돌반지를 오늘 금시세 기준으로 안내합니다.", ["product"]),
+    ("/news/", "뉴스센터",
+     "뉴스센터 · 오늘의 금시세 뉴스 | 한국평가금거래소",
+     "금값·금시세 관련 최신 뉴스를 모아 보여드립니다.",
+     "금값과 금시세에 관한 최신 기사를 모았습니다.", ["news"]),
+    ("/branch/", "오시는길",
+     "오시는길 · 강서본점 (마곡역 4번 출구) | 한국평가금거래소",
+     "한국평가금거래소 강서본점: 서울특별시 강서구 공항대로 186, 로뎀타워 1층 (마곡역 4번 출구 앞). 24시간 매입·판매, 오후 8시 이후 예약.",
+     "서울특별시 강서구 공항대로 186, 로뎀타워 1층 · 마곡역 4번 출구 앞", ["branch"]),
+    ("/franchise/", "창업안내",
+     "창업안내 · 가맹 상담 | 한국평가금거래소",
+     "한국평가금거래소 창업·가맹 상담 안내. 문의를 남겨주시면 창업 조건과 절차를 안내해 드립니다.",
+     "한국평가금거래소와 함께할 파트너 상담을 받고 있습니다.", ["franchise"]),
     ("/faq/", "자주묻는질문",
      "자주묻는질문 · 금 매입·판매 FAQ | 한국평가금거래소",
      "금 시세 산정 방식, 보증서 없는 금 매입, 금니·파손 제품, 24시간 거래와 예약, 명품시계 매입 기준 등 자주 묻는 질문.",
-     ["faq"]),
+     "궁금하신 점을 먼저 확인해 보세요.", ["faq"]),
     ("/contact/", "문의하기",
      "문의하기 · 금 매입 상담 | 한국평가금거래소",
      "전화 02-6954-0182 · 010-5704-0182, 카카오톡 ID kegold. 금·은·백금·명품시계 매입과 골드바 구매 상담을 남겨주세요.",
-     ["contact"]),
-    ("/branch/", "지점안내",
-     "지점안내 · 강서본점 (마곡역 4번 출구) | 한국평가금거래소",
-     "한국평가금거래소 강서본점: 서울특별시 강서구 공항대로 186, 로뎀타워 1층 (마곡역 4번 출구 앞). 24시간 매입·판매, 오후 8시 이후 예약.",
-     ["branch"]),
+     "남겨주시면 빠르게 연락드리겠습니다.", ["contact"]),
     ("/about/", "회사소개",
      "회사소개 | 한국평가금거래소",
-     "투명한 시세, 정밀 감정, 즉시 지급을 원칙으로 하는 한국평가금거래소 강서본점을 소개합니다. 대표 안종국.",
-     ["about"]),
+     "투명한 시세, 보는 앞에서 감정, 즉시 지급을 원칙으로 하는 한국평가금거래소 강서본점을 소개합니다. 대표 안종국.",
+     "믿고 맡길 수 있는 금 거래를 약속합니다.", ["about"]),
 ]
 
-QUICK = [
-    ("/chart/", "시세차트", "금값 추이와 국제 시세, 내 금 계산기"),
-    ("/items/", "취급품목", "귀금속·고금·명품시계 매입 품목"),
-    ("/product/", "제품안내", "골드바·실버바·돌반지 오늘 가격"),
-    ("/deal/", "매입안내", "금 파는 방법과 준비물"),
-    ("/faq/", "자주묻는질문", "시세·감정·예약 궁금증 해결"),
-    ("/contact/", "문의하기", "전화·카카오톡·온라인 상담"),
-    ("/branch/", "지점안내", "강서본점 · 마곡역 4번 출구 앞"),
-    ("/about/", "회사소개", "한국평가금거래소 이야기"),
-]
-
-
-def quick_section():
-    cards = "".join(
-        f'<a class="qk" href="{href}"><b>{t}</b><span>{d}</span><i aria-hidden="true">→</i></a>'
-        for href, t, d in QUICK)
-    return f'''<section class="sec quick" id="quick">
-  <div class="wrap">
-    <div class="store-strip">
-      <div><small>강서본점</small><b data-brand="address">서울특별시 강서구 공항대로 186, 로뎀타워 1층</b><span data-brand="addressNote">마곡동 · 마곡역 4번 출구 앞</span></div>
-      <div><small>영업시간</small><b>24시간 매입·판매</b><span>오후 8시 이후 매장·출장 예약</span></div>
-      <div><small>상담</small><b><a data-brand-tel href="tel:0269540182">02-6954-0182</a></b><span><a data-brand-tel2 href="tel:01057040182">010-5704-0182</a> · 카톡 ID <a class="link" data-kakao href="#">kegold</a></span></div>
-    </div>
-    <div class="qk-grid">{cards}</div>
-  </div>
-</section>
-'''
-
+# 예전 주소 → 새 주소 (검색엔진·즐겨찾기 연결 유지)
+REDIRECTS = {"/chart/": "/price/", "/items/": "/appraisal/", "/deal/": "/appraisal/"}
 
 def strip_heading(html):
     """상세페이지에서는 페이지 제목이 위에 있으므로 섹션 안 제목/설명은 뺍니다."""
@@ -146,28 +128,33 @@ def build_head(path, title, desc):
     return h
 
 
-def build(path, label, title, desc, secs):
+def build(path, label, title, desc, lead, secs):
+    board = rd("part-board.html")
     body = []
     if path != "/":
-        parts = []
-        lead = ""
-        for s in secs:
-            html, d = strip_heading(rd(f"sec-{s}.html"))
-            lead = lead or d
-            parts.append(html)
+        tabs = ""
+        if path in ("/price/", "/world/"):
+            tabs = '<nav class="subtabs" aria-label="시세조회">' + "".join(
+                f'<a href="{h}"{" class=\"on\" aria-current=\"page\"" if h == path else ""}>{t}</a>'
+                for h, t in (("/price/", "국내시세"), ("/world/", "국외시세"))) + "</nav>"
+        crumb = '<a href="/">홈</a><span>›</span>' + ('<a href="/price/">시세조회</a><span>›</span>' if tabs else "") + f"<span>{label}</span>"
         body.append(f'''<section class="page-head">
   <div class="wrap">
-    <nav class="crumb" aria-label="현재 위치"><a href="/">홈</a><span>›</span><span>{label}</span></nav>
+    <nav class="crumb" aria-label="현재 위치">{crumb}</nav>
     <h1>{label}</h1>
     {f'<p>{lead}</p>' if lead else ''}
+    {tabs}
   </div>
 </section>
 ''')
-        body += parts
-    else:
-        body.append(rd("sec-price.html"))
-        body.append(quick_section())
-    header = rd("header.html").replace(f'<a href="{path}">', f'<a href="{path}" class="on" aria-current="page">', 1)
+    for sname in secs:
+        body.append(rd(f"sec-{sname}.html").replace("{{BOARD}}", board))
+    header = rd("header.html")
+    group = "/price/" if path in ("/price/", "/world/") else path
+    header = header.replace(f'<a href="{group}" data-group="price">', f'<a href="{group}" data-group="price" class="on" aria-current="page">', 1) if group == "/price/" \
+        else header.replace(f'<a href="{path}">', f'<a href="{path}" class="on" aria-current="page">', 1)
+    if path in ("/price/", "/world/"):
+        header = header.replace(f'<a href="{path}">', f'<a href="{path}" class="on">', 1)
     html = build_head(path, title, desc) + "<body>\n\n" + header + "<main>\n" + "".join(body) + "</main>" + rd("tail.html").replace("{{V}}", V)
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -176,8 +163,21 @@ def build(path, label, title, desc, secs):
     return out
 
 
+def redirect_page(old, new):
+    out = os.path.join(ROOT, old.strip("/"), "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(f'''<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>페이지 이동 | 한국평가금거래소</title>
+<meta name="robots" content="noindex,follow"><link rel="canonical" href="{SITE}{new}">
+<meta http-equiv="refresh" content="0; url={new}"><script>location.replace("{new}")</script></head>
+<body><p><a href="{new}">새 페이지로 이동합니다</a></p></body></html>
+''')
+    return out
+
+
 def sitemap():
-    urls = "".join(f"  <url>\n    <loc>{SITE}{p[0]}</loc>\n    <changefreq>{'hourly' if p[0] in ('/', '/chart/', '/product/') else 'weekly'}</changefreq>\n    <priority>{'1.0' if p[0] == '/' else '0.8'}</priority>\n  </url>\n" for p in PAGES)
+    urls = "".join(f"  <url>\n    <loc>{SITE}{p[0]}</loc>\n    <changefreq>{'hourly' if p[0] in ('/', '/price/', '/world/', '/product/', '/news/') else 'weekly'}</changefreq>\n    <priority>{'1.0' if p[0] == '/' else '0.8'}</priority>\n  </url>\n" for p in PAGES)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
 
@@ -185,5 +185,7 @@ def sitemap():
 if __name__ == "__main__":
     for p in PAGES:
         print("built", os.path.relpath(build(*p), ROOT))
+    for o, n in REDIRECTS.items():
+        print("redirect", os.path.relpath(redirect_page(o, n), ROOT))
     sitemap()
     print("built sitemap.xml")

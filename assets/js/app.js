@@ -42,6 +42,7 @@
   /* ---------- 시세 계산 ---------- */
   function r1000(n) { return Math.round(n / 1000) * 1000; }
   function r10(n) { return Math.round(n / 10) * 10; }
+  function r100(n) { return Math.round(n / 100) * 100; }
   function compute(p) {
     if (!p || !p.xau || !p.usdkrw) return null;
     var g = C.unitGram, R = C.rates, k = p.usdkrw / OZ;
@@ -49,8 +50,8 @@
     var o = {
       gold24: { buy: r1000(base24 * R.gold24.buy), sell: r1000(base24 * R.gold24.sell) }
     };
-    o.gold18 = { sell: r1000(o.gold24.sell * R.gold18.sell) };
-    o.gold14 = { sell: r1000(o.gold24.sell * R.gold14.sell) };
+    o.gold18 = { sell: r100(o.gold24.sell * R.gold18.sell) };
+    o.gold14 = { sell: r100(o.gold24.sell * R.gold14.sell) };
     if (p.xpt) { var bp = p.xpt * k * g; o.platinum = { buy: r1000(bp * R.platinum.buy), sell: r1000(bp * R.platinum.sell) }; }
     if (p.xag) { var bs = p.xag * k * g; o.silver = { buy: r10(bs * R.silver.buy), sell: r10(bs * R.silver.sell) }; }
     if (C.manual) Object.keys(C.manual).forEach(function (key) { o[key] = Object.assign({}, o[key], C.manual[key]); });
@@ -96,13 +97,13 @@
   }
   function cell(v, pv, txt, note) {
     if (txt) return '<div class="pv"><b class="txt">' + txt + "</b></div>";
-    return '<div class="pv"><b class="num">' + fmt(v) + "원</b>" + chg(v, pv) + (note ? '<em class="pv-note">' + note + "</em>" : "") + "</div>";
+    return '<div class="pv"><b class="num">' + fmt(v) + "<i>원</i></b>" + chg(v, pv) + (note ? '<em class="pv-note">' + note + "</em>" : "") + "</div>";
   }
   var lastBoard = "";
   function renderBoard() {
     var now = compute(state.current), pv = compute(state.prev) || {};
     if (!$("board")) { if (now) { renderIntl(); renderProducts(now); calc(); } renderKrwChart(); return; }
-    if (!now) { $("board").innerHTML = '<p style="text-align:center;padding:30px 0;color:#9fb5a9">시세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
+    if (!now) { $("board").innerHTML = '<p class="board-foot">시세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
     var g = function (o, k) { return o && o[k] != null ? o[k] : null; };
     var rows = [
       ["순금시세", "Gold24k-3.75g", cell(now.gold24.buy, g(pv.gold24, "buy")), cell(now.gold24.sell, g(pv.gold24, "sell"))],
@@ -122,14 +123,13 @@
     var s24 = now.gold24.sell;
     var items = C.productOffsets.map(function (p) { return [p.name, s24 - p.off]; });
     if (now.silver) items.push(["실버바 1kg (자사실버바기준)", Math.round((now.silver.sell / C.unitGram) * 1000 * C.silverBarRate / 1000) * 1000]);
-    $("buyback").innerHTML = items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><b>" + fmt(i[1]) + "</b></li>"; }).join("");
+    if ($("buyback")) $("buyback").innerHTML = items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><b>" + fmt(i[1]) + "</b></li>"; }).join("");
 
     // 업데이트 시각
     var t = state.updatedAt ? new Date(state.updatedAt) : null;
-    $("updated").textContent = (t ? t.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " 기준" : "") +
-      (state.sample ? " · 샘플 데이터 (자동 수집 전)" : state.live ? " · 국제시세·환율 실시간 반영" : " · 자동 수집 시세");
-    $("liveDot").classList.toggle("off", !state.live);
-    $("liveDot").textContent = state.live ? "LIVE" : "AUTO";
+    var tt = t ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(t).reduce(function (a, x) { a[x.type] = x.value; return a; }, {}) : null;
+    if ($("today") && tt) $("today").textContent = tt.month + "." + tt.day + " " + tt.hour + ":" + tt.minute + " 기준";
+    if ($("updated")) $("updated").textContent = state.sample ? "(샘플 데이터)" : "";
 
     renderIntl();
     renderProducts(now);
@@ -144,8 +144,9 @@
       var e = $(a[0] + "C");
       if (c[a[1]] && p[a[1]]) {
         var d = c[a[1]] - p[a[1]], pct = (d / p[a[1]]) * 100;
+        if (Math.abs(d) < 0.005) d = 0;
         e.className = d > 0 ? "up" : d < 0 ? "down" : "";
-        e.textContent = (d > 0 ? "▲ " : d < 0 ? "▼ " : "") + fmt2(Math.abs(d)) + " (" + (d >= 0 ? "+" : "-") + Math.abs(pct).toFixed(2) + "%)";
+        e.textContent = d === 0 ? "전일과 동일" : (d > 0 ? "▲ " : "▼ ") + fmt2(Math.abs(d)) + " (" + (d > 0 ? "+" : "-") + Math.abs(pct).toFixed(2) + "%)";
       } else e.textContent = "";
     });
   }
@@ -177,7 +178,7 @@
     var src = $("productSrc");
     if (src) src.textContent = useRef
       ? (ref.label || "고시") + " 시세 기준 (순금 1돈 내가 살 때 " + fmt(ref.gold24Buy) + "원, VAT 포함" + (ref.date ? " · " + ref.date : "") + "). 공임·제품 상태에 따라 실제 판매가는 달라질 수 있습니다."
-      : "위 오늘의 금시세(순금 1돈 내가 살 때 " + fmt(now.gold24.buy) + "원) 기준 예상가입니다. 공임·제품 상태에 따라 실제 판매가는 달라질 수 있습니다.";
+      : "오늘의 금시세(순금 1돈 내가 살 때 " + fmt(now.gold24.buy) + "원) 기준 예상가입니다. 공임·제품 상태에 따라 실제 판매가는 달라질 수 있습니다.";
   }
 
   /* ---------- 계산기 ---------- */
@@ -202,8 +203,8 @@
     var data = {
       labels: pts.map(function (p) { return p.d.slice(5).replace("-", "."); }),
       datasets: [
-        { label: "내가 팔 때", data: pts.map(function (p) { return p.v; }), borderColor: "#E7C78E", backgroundColor: function (ctx) { var a = ctx.chart.chartArea; if (!a) return "rgba(231,199,142,.2)"; var gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, "rgba(231,199,142,.35)"); gr.addColorStop(1, "rgba(231,199,142,0)"); return gr; }, fill: true, tension: .3, pointRadius: pts.length > 40 ? 0 : 3, borderWidth: 2 },
-        { label: "내가 살 때", data: pts.map(function (p) { return p.b; }), borderColor: "#8d9b95", borderDash: [4, 4], fill: false, tension: .3, pointRadius: 0, borderWidth: 1.5 }
+        { label: "내가 팔 때", data: pts.map(function (p) { return p.v; }), borderColor: "#B8945A", backgroundColor: function (ctx) { var a = ctx.chart.chartArea; if (!a) return "rgba(184,148,90,.15)"; var gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, "rgba(184,148,90,.28)"); gr.addColorStop(1, "rgba(184,148,90,0)"); return gr; }, fill: true, tension: .3, pointRadius: pts.length > 40 ? 0 : 3, borderWidth: 2 },
+        { label: "내가 살 때", data: pts.map(function (p) { return p.b; }), borderColor: "#11251A", borderDash: [4, 4], fill: false, tension: .3, pointRadius: 0, borderWidth: 1.5 }
       ]
     };
     if (state.chart) { state.chart.data = data; state.chart.update("none"); return; }
@@ -211,10 +212,10 @@
       type: "line", data: data,
       options: {
         responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-        plugins: { legend: { labels: { color: "#cfdcd4", boxWidth: 12 } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + fmt(c.parsed.y) + "원"; } } } },
+        plugins: { legend: { labels: { color: "#3A4944", boxWidth: 12, font: { family: "Noto Sans KR" } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + fmt(c.parsed.y) + "원"; } } } },
         scales: {
           x: { ticks: { color: "#7f978a", maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }, grid: { color: "rgba(255,255,255,.05)" } },
-          y: { ticks: { color: "#7f978a", callback: function (v) { return (v / 10000).toLocaleString("ko-KR") + "만"; } }, grid: { color: "rgba(255,255,255,.06)" } }
+          y: { ticks: { color: "#4F5C56", callback: function (v) { return (v / 10000).toLocaleString("ko-KR") + "만"; } }, grid: { color: "rgba(23,35,31,.07)" } }
         }
       }
     });
@@ -237,7 +238,7 @@
     box.firstChild.appendChild(s);
   }
   function tvChart(sym) {
-    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(13,50,34,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
+    tv("tv-chart", "advanced-chart", { autosize: true, symbol: sym, interval: "60", timezone: "Asia/Seoul", theme: "dark", style: "3", locale: "kr", backgroundColor: "rgba(17,37,26,1)", gridColor: "rgba(255,255,255,0.05)", hide_side_toolbar: true, hide_top_toolbar: false, allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com" });
   }
   function initTV() {
     tv("tv-ticker", "ticker-tape", {
@@ -248,7 +249,7 @@
       showSymbolLogo: true, isTransparent: true, displayMode: "adaptive", colorTheme: "dark", locale: "kr"
     });
     tvChart("OANDA:XAUUSD");
-    var mini = { width: "100%", height: "100%", locale: "kr", dateRange: "1M", colorTheme: "dark", isTransparent: true, autosize: true, trendLineColor: "rgba(231,199,142,1)", underLineColor: "rgba(231,199,142,0.15)" };
+    var mini = { width: "100%", height: "100%", locale: "kr", dateRange: "1M", colorTheme: "dark", isTransparent: true, autosize: true, trendLineColor: "rgba(228,204,150,1)", underLineColor: "rgba(228,204,150,0.15)" };
     tv("tv-mini-1", "mini-symbol-overview", Object.assign({ symbol: "OANDA:XAUUSD" }, mini));
     tv("tv-mini-2", "mini-symbol-overview", Object.assign({ symbol: "OANDA:XAGUSD" }, mini));
     tv("tv-mini-3", "mini-symbol-overview", Object.assign({ symbol: "FX_IDC:USDKRW" }, mini));
@@ -263,20 +264,28 @@
   /* ---------- 공지(뉴스) 롤링 ---------- */
   function initNews() {
     var fallback = [
-      { title: C.brand.name + " 홈페이지가 새롭게 오픈했습니다.", link: "#price" },
-      { title: "오늘의 금시세는 국제시세와 환율을 실시간으로 반영합니다.", link: "#price" },
-      { title: "금 매입 전 카카오톡으로 예상 시세를 먼저 문의하세요.", link: "#deal" }
+      { title: "오늘의 금시세는 국제시세와 환율을 반영해 안내합니다.", link: "/price/" },
+      { title: "금 매입 전 카카오톡(ID kegold)으로 예상 시세를 먼저 문의하세요.", link: "/appraisal/" }
     ];
-    loadJSON("/data/news.json?t=" + Date.now()).then(function (j) { return (j.items && j.items.length) ? j.items : fallback; }).catch(function () { return fallback; })
+    if (!$("noticeText") && !$("newsList")) return;
+    loadJSON("/data/news.json?t=" + Date.now()).then(function (j) { return (j.items && j.items.length) ? j.items : null; }).catch(function () { return null; })
       .then(function (items) {
-        var i = 0, el = $("noticeText"); if (!el) return;
+        var list = $("newsList");
+        if (list) {
+          list.innerHTML = items ? items.map(function (it) {
+            var d = it.date ? new Date(it.date) : null, ds = d && !isNaN(d) ? kstDate(d).replace(/-/g, ".") : "";
+            return '<li><a href="' + esc(it.link) + '" target="_blank" rel="noopener"><time>' + ds + "</time><h3>" + esc(it.title) + '</h3><i aria-hidden="true">↗</i></a></li>';
+          }).join("") : '<li class="news-empty">지금은 뉴스를 불러올 수 없습니다. 잠시 후 다시 확인해 주세요.</li>';
+        }
+        var el = $("noticeText"); if (!el) return;
+        var arr = items || fallback, i = 0;
         var show = function () {
-          var it = items[i % items.length];
-          el.textContent = it.title; el.href = it.link || "#price";
+          var it = arr[i % arr.length];
+          el.textContent = it.title; el.href = it.link || "/news/";
           if (/^https?:/.test(it.link || "")) { el.target = "_blank"; el.rel = "noopener"; } else { el.removeAttribute("target"); }
         };
         show();
-        if (items.length > 1) setInterval(function () { el.classList.add("fade"); setTimeout(function () { i++; show(); el.classList.remove("fade"); }, 400); }, 4500);
+        if (arr.length > 1) setInterval(function () { el.classList.add("fade"); setTimeout(function () { i++; show(); el.classList.remove("fade"); }, 400); }, 4500);
       });
   }
 
@@ -302,11 +311,8 @@
 
   /* ---------- 내비게이션 ---------- */
   function initNav() {
-    var bg = $("burger"), gnb = $("gnb");
-    bg.addEventListener("click", function () { var o = gnb.classList.toggle("open"); bg.setAttribute("aria-expanded", o); });
-    gnb.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { gnb.classList.remove("open"); bg.setAttribute("aria-expanded", false); }); });
-    var path = location.pathname.replace(/index\.html$/, "");
-    gnb.querySelectorAll("a").forEach(function (a) { if (a.getAttribute("href") === path) { a.classList.add("on"); a.setAttribute("aria-current", "page"); } });
+    var gnb = $("gnb");
+    if (gnb) { var on = gnb.querySelector(".on"); if (on && on.scrollIntoView && innerWidth < 900) gnb.scrollLeft = Math.max(0, on.offsetLeft - 40); }
     var top = document.querySelector(".fab-top");
     if (top) addEventListener("scroll", function () { top.classList.toggle("show", scrollY > 600); }, { passive: true });
   }
@@ -356,7 +362,7 @@
 
   /* ---------- 시작 ---------- */
   function refresh() { return loadLive().then(function () { findPrev(); renderBoard(); }); }
-  applyBrand(); initNav(); initModal(); initInquiry(); initDust(); initNews(); initTV();
+  applyBrand(); initNav(); initModal(); initInquiry(); initNews(); initTV();
   loadStatic().then(function () { findPrev(); renderBoard(); return refresh(); });
   setInterval(refresh, (C.live.refreshSec || 60) * 1000);
 })();

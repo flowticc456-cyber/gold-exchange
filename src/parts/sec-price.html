@@ -1,43 +1,52 @@
-<!-- ===== 히어로 + 오늘의 시세 ===== -->
-<section class="hero" id="price">
-  <canvas id="dust" aria-hidden="true"></canvas>
+<section class="sec">
   <div class="wrap">
-    <img class="hero-logo" src="assets/img/logo-full.svg" alt="한국평가금거래소 KOREA EVALUATION GOLD 로고" width="360" height="260">
-    <h1 class="sr-only">한국평가금거래소 - 오늘 금시세, 금값, 금매입</h1>
-    <p class="hero-sub">정확한 감정, 투명한 시세 — 오늘의 금시세를 실시간으로 확인하세요</p>
-
-    <div class="notice glass" aria-live="polite">
-      <span class="notice-tag">NOTICE</span>
-      <a class="notice-text" id="noticeText" href="#price">오늘의 금시세 소식을 불러오는 중입니다…</a>
-    </div>
-
-    <div class="board glass">
-      <div class="board-title">
-        <h2><span data-brand="name">한국평가금거래소</span> 오늘의 금시세</h2>
-        <span class="board-date" id="today">-</span>
+    <div class="calc-wrap" style="align-items:start">
+      {{BOARD}}
+      <div>
+        <div class="card buyback" style="margin-top:0">
+          <div class="card-head"><h3>제품별 매입시세 <small>(내가 팔 때)</small></h3></div>
+          <ul id="buyback"></ul>
+        </div>
+        <form class="card calc" id="calcForm" onsubmit="return false" style="margin-top:24px">
+          <h3 style="margin:0">내 금, 얼마일까?</h3>
+          <label>함량
+            <select id="cPurity">
+              <option value="24">24K (순금 99.9%)</option>
+              <option value="18">18K (75%)</option>
+              <option value="14">14K (58.5%)</option>
+              <option value="pt">백금 (Pt)</option>
+              <option value="ag">은 (Ag)</option>
+            </select>
+          </label>
+          <label>무게
+            <span class="row">
+              <input id="cWeight" type="number" inputmode="decimal" min="0" step="0.01" value="3.75">
+              <select id="cUnit"><option value="g">g</option><option value="don">돈</option></select>
+            </span>
+          </label>
+          <div class="calc-out">
+            <small>예상 매입가 (내가 팔 때)</small>
+            <b id="cResult">-</b>
+            <small>실제 매입가는 제품 상태·감정 결과에 따라 달라질 수 있습니다.</small>
+          </div>
+        </form>
       </div>
-      <div class="board-head">
-        <span></span><b>내가 살 때 <small>(VAT포함)</small></b><b>내가 팔 때</b>
-      </div>
-      <div id="board"></div>
-      <p class="board-foot">
-        <span>단위: 3.75g (1돈) · <span id="updated">시세 불러오는 중…</span></span>
-        <span class="live-dot" id="liveDot">LIVE</span>
-      </p>
     </div>
-
-    <div class="buyback glass">
-      <div class="buyback-head">
-        <b>제품별 매입시세</b><small>시세는 변동될 수 있습니다.</small>
+  </div>
+</section>
+<section class="sec tint">
+  <div class="wrap">
+    <div class="card chart-card">
+      <div class="card-head">
+        <h3>국내 순금 1돈 시세 추이 <small>(원)</small></h3>
+        <div class="seg" id="rangeSeg">
+          <button data-r="30" class="on">1개월</button>
+          <button data-r="90">3개월</button>
+          <button data-r="365">1년</button>
+        </div>
       </div>
-      <ul id="buyback"></ul>
-    </div>
-
-    <div class="intl">
-      <div class="intl-card"><small>국제 금 (USD/oz)</small><b id="iXau">-</b><em id="iXauC"></em></div>
-      <div class="intl-card"><small>국제 은 (USD/oz)</small><b id="iXag">-</b><em id="iXagC"></em></div>
-      <div class="intl-card"><small>국제 백금 (USD/oz)</small><b id="iXpt">-</b><em id="iXptC"></em></div>
-      <div class="intl-card"><small>원/달러 환율</small><b id="iFx">-</b><em id="iFxC"></em></div>
+      <div class="chart-box"><canvas id="krwChart"></canvas></div>
+      <p class="chart-note" id="krwNote"></p>
     </div>
   </div>
 </section>

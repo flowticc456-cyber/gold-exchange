@@ -1,0 +1,33 @@
+<section class="sec">
+  <div class="wrap">
+    <div class="ticker-wrap" id="tv-ticker"></div>
+    <div class="intl">
+      <div class="intl-card"><small>국제 금 (USD/oz)</small><b id="iXau">-</b><em id="iXauC"></em></div>
+      <div class="intl-card"><small>국제 은 (USD/oz)</small><b id="iXag">-</b><em id="iXagC"></em></div>
+      <div class="intl-card"><small>국제 백금 (USD/oz)</small><b id="iXpt">-</b><em id="iXptC"></em></div>
+      <div class="intl-card"><small>원/달러 환율</small><b id="iFx">-</b><em id="iFxC"></em></div>
+    </div>
+    <p class="note" style="text-align:left">전일 대비 등락 · 국제 시세는 달러/트로이온스(31.1g) 기준입니다.</p>
+  </div>
+</section>
+<section class="sec tint">
+  <div class="wrap">
+    <div class="card dark-card">
+      <div class="card-head">
+        <h3>국제 시세 실시간 차트</h3>
+        <div class="seg" id="tvSeg">
+          <button data-s="OANDA:XAUUSD" class="on">금</button>
+          <button data-s="OANDA:XAGUSD">은</button>
+          <button data-s="OANDA:XPTUSD">백금</button>
+          <button data-s="FX_IDC:USDKRW">환율</button>
+        </div>
+      </div>
+      <div class="tv-box" id="tv-chart"></div>
+    </div>
+    <div class="minis">
+      <div class="mini" id="tv-mini-1"></div>
+      <div class="mini" id="tv-mini-2"></div>
+      <div class="mini" id="tv-mini-3"></div>
+    </div>
+  </div>
+</section>

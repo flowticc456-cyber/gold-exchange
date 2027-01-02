@@ -1,27 +1,23 @@
-<!-- ===== 상단 국제시세 티커 (TradingView) ===== -->
-<div class="ticker">
-  <div class="tradingview-widget-container" id="tv-ticker"></div>
-</div>
-
 <!-- ===== 헤더 ===== -->
 <header class="hd" id="top">
   <div class="hd-in">
     <a class="logo" href="/" aria-label="한국평가금거래소 홈">
-      <img src="/assets/img/logo-mark.svg" alt="" width="28" height="28">
-      <span><b data-brand="name">한국평가금거래소</b><small data-brand="nameEn">KOREA EVALUATION GOLD</small></span>
+      <img class="logo-mark" src="/assets/img/logo-mark.png" alt="" width="44" height="44"><img class="logo-text" src="/assets/img/logo-text.png" alt="한국평가금거래소 KOREA EVALUATION GOLD" width="170" height="42">
     </a>
-    <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i></button>
+    <nav class="gnb" id="gnb" aria-label="주 메뉴">
+      <div class="has-sub">
+        <a href="/price/" data-group="price">시세조회</a>
+        <div class="sub">
+          <a href="/price/">국내시세</a>
+          <a href="/world/">국외시세</a>
+        </div>
+      </div>
+      <a href="/appraisal/">감정·매입</a>
+      <a href="/product/">제품안내</a>
+      <a href="/news/">뉴스센터</a>
+      <a href="/branch/">오시는길</a>
+      <a href="/franchise/">창업안내</a>
+    </nav>
+    <a class="hd-tel" data-brand-tel href="tel:0269540182">02-6954-0182</a>
   </div>
-  <nav class="gnb" id="gnb" aria-label="주 메뉴">
-    <a href="/">실시간 금시세</a>
-    <a href="/chart/">시세차트</a>
-    <a href="/items/">취급품목</a>
-    <a href="/product/">제품안내</a>
-    <a href="/deal/">매입안내</a>
-    <a href="/faq/">자주묻는질문</a>
-    <a href="/contact/">문의하기</a>
-    <a href="/branch/">지점안내</a>
-    <a href="/about/">회사소개</a>
-  </nav>
 </header>
-
